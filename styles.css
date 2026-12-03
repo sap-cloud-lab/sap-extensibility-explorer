@@ -2652,6 +2652,19 @@ body[data-page="detail"] .detail-page {
   grid-column: 1;
 }
 
+.detail-main {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.detail-main > .detail-panel {
+  grid-column: auto;
+}
+
 .source-panel {
   position: sticky;
   top: 96px;
@@ -3712,6 +3725,10 @@ body[data-page="detail"] .detail-page {
 
   .source-panel {
     position: static;
+  }
+
+  .detail-main {
+    grid-row: auto;
   }
 
   .asset-browser.filters-collapsed .asset-grid {

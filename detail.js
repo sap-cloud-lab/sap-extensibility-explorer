@@ -98,6 +98,19 @@ function enhanceDetailImagesForPreview() {
   });
 }
 
+function wrapDetailMainColumn() {
+  // Put every panel except the sources panel into one left column, so a tall
+  // sources panel no longer stretches the first row and leaves a blank gap.
+  const grid = document.querySelector(".detail-grid");
+  if (!grid || grid.querySelector(":scope > .detail-main")) return;
+  const main = document.createElement("div");
+  main.className = "detail-main";
+  Array.from(grid.children)
+    .filter((element) => !element.classList.contains("source-panel"))
+    .forEach((element) => main.appendChild(element));
+  grid.insertBefore(main, grid.firstChild);
+}
+
 function enhanceDetailTables() {
   document.querySelectorAll(".detail-table").forEach((table) => {
     const headerCells = Array.from(table.querySelectorAll("thead th"));
@@ -721,6 +734,7 @@ function renderDetailPage() {
       .join("");
     renderImplementationRoadmap(item.roadmapImage);
     renderSourceLinks(item);
+    wrapDetailMainColumn();
     enhanceDetailTables();
     enhanceDetailImagesForPreview();
 
@@ -767,6 +781,7 @@ function renderDetailPage() {
   }
 
   renderSourceLinks(item);
+  wrapDetailMainColumn();
   enhanceDetailTables();
   enhanceDetailImagesForPreview();
 
