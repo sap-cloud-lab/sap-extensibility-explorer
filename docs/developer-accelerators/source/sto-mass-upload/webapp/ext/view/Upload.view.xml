@@ -1,18 +1,18 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core"
-	xmlns:u="sap.ui.unified" xmlns:plugins="sap.m.plugins" controllerName="cfa.ihs.stoupl.ext.controller.Upload">
-	<Page id="uploadPage" showHeader="false" enableScrolling="true" floatingFooter="false" backgroundDesign="Standard" class="sapUiNoContentPadding cfaUplPage">
+	xmlns:u="sap.ui.unified" xmlns:plugins="sap.m.plugins" controllerName="massupload.sto.ext.controller.Upload">
+	<Page id="uploadPage" showHeader="false" enableScrolling="true" floatingFooter="false" backgroundDesign="Standard" class="sapUiNoContentPadding appUplPage">
 		<content>
 			<!-- Upload band: white, with space above and below, like Upload General Journal Entries -->
-			<VBox class="cfaUplBand" alignItems="Center" width="100%">
+			<VBox class="appUplBand" alignItems="Center" width="100%">
 				<FlexBox alignItems="Center" justifyContent="Center" wrap="Wrap" width="100%">
-					<u:FileUploader id="fileUploader" width="24rem" class="cfaFup" placeholder="Choose a template-based file to upload."
+					<u:FileUploader id="fileUploader" width="24rem" class="appFup" placeholder="Choose a template-based file to upload."
 						fileType="xlsx" sendXHR="false" useMultipart="false" buttonOnly="false" icon="sap-icon://browse-folder"
 						iconOnly="true" change=".onFileChange" typeMissmatch=".onTypeMismatch" enabled="{ui>/idle}"/>
-					<Link text="Download Template" press=".onDownloadTemplate" class="sapUiSmallMarginBegin cfaFupLink"/>
+					<Link text="Download Template" press=".onDownloadTemplate" class="sapUiSmallMarginBegin appFupLink"/>
 				</FlexBox>
 			</VBox>
 			<!-- Body: grey, with the items table set in from the edges -->
-			<VBox class="cfaUplBody" width="100%">
+			<VBox class="appUplBody" width="100%">
 			<MessageStrip id="strip" text="{ui>/stripText}" type="{ui>/stripType}" showIcon="true" showCloseButton="true"
 				visible="{ui>/stripVisible}" class="sapUiSmallMarginBottom">
 				<link>
@@ -20,7 +20,7 @@
 				</link>
 			</MessageStrip>
 			<!-- items and date range first, then the status filter -->
-				<OverflowToolbar style="Clear" class="cfaUplToolbar">
+				<OverflowToolbar style="Clear" class="appUplToolbar">
 					<Title text="Items ({ui>/count})" level="H2">
 						<layoutData><OverflowToolbarLayoutData priority="NeverOverflow"/></layoutData></Title>
 					<VariantManagement id="vm" supportDefault="true" supportFavorites="false" supportPublic="false"
@@ -49,8 +49,8 @@
 						</Menu></menu>
 					</MenuButton>
 				</OverflowToolbar>
-			<FlexBox alignItems="Center" class="sapUiSmallMarginTop sapUiSmallMarginBottom cfaChipRow" width="100%">
-			<SegmentedButton id="statusFilter" selectedKey="{ui>/statusKey}" selectionChange=".onStatusFilter" class="cfaStatusChips" width="100%" visible="{= !${ui>/narrow} }">
+			<FlexBox alignItems="Center" class="sapUiSmallMarginTop sapUiSmallMarginBottom appChipRow" width="100%">
+			<SegmentedButton id="statusFilter" selectedKey="{ui>/statusKey}" selectionChange=".onStatusFilter" class="appStatusChips" width="100%" visible="{= !${ui>/narrow} }">
 				<layoutData><FlexItemData growFactor="1" maxWidth="44rem"/></layoutData>
 				<items>
 					<SegmentedButtonItem key="all" text="{= 'All (' + ${ui>/cnt/all} + ')' }"/>
@@ -70,7 +70,7 @@
 			</Select>
 			</FlexBox>
 			<Table id="stoTable" items="{path: 'ui>/stos'}" mode="MultiSelect" growing="true" growingThreshold="100"
-				sticky="ColumnHeaders" busy="{ui>/busy}" class="cfaUplTable cfaGrid" autoPopinMode="true" popinLayout="GridSmall" hiddenInPopin="Low"
+				sticky="ColumnHeaders" busy="{ui>/busy}" class="appUplTable appGrid" autoPopinMode="true" popinLayout="GridSmall" hiddenInPopin="Low"
 				noDataText="To start, upload a file or select a date range." selectionChange=".onSelectionChange"
 				width="100%">
 				<dependents>
@@ -94,7 +94,7 @@
 						<cells>
 							<Link text="{ui>tempId}" press=".onTempIdPress" wrapping="false"/>
 							<Text text="{ui>seq}"/>
-							<ObjectStatus text="{ui>statusText}" state="{ui>state}" icon="{ui>icon}" class="cfaNoWrap"/>
+							<ObjectStatus text="{ui>statusText}" state="{ui>state}" icon="{ui>icon}" class="appNoWrap"/>
 							<Link text="{ui>sto}" press=".onStoPress" visible="{= !!${ui>sto} }"/>
 							<Text text="{ui>orderType}" wrapping="false" tooltip="{ui>orderTypeFull}"/>
 							<Text text="{ui>plants}"/>
@@ -103,12 +103,12 @@
 							<Text text="{ui>userId}" wrapping="false"/>
 							<Text text="{ui>uploadedAt}"/>
 							<HBox alignItems="Center" wrap="NoWrap">
-								<HBox class="cfaDupSlot" alignItems="Center">
+								<HBox class="appDupSlot" alignItems="Center">
 									<Button icon="sap-icon://duplicate" text="Duplicate" type="Transparent" visible="{= !!${ui>dup} }" press=".onDupPress"
-										tooltip="Possible duplicate - click for details" class="cfaDupBtn"/>
+										tooltip="Possible duplicate - click for details" class="appDupBtn"/>
 								</HBox>
 								<ObjectStatus text="{ui>msgSummary}" state="{ui>msgState}" icon="{ui>msgIcon}" active="true" press=".onMessagesPress"
-									visible="{= !!${ui>msgSummary} }" tooltip="Click to see the message details" class="cfaNoWrap"/>
+									visible="{= !!${ui>msgSummary} }" tooltip="Click to see the message details" class="appNoWrap"/>
 							</HBox>
 						</cells>
 					</ColumnListItem>

@@ -1,7 +1,7 @@
 {
   "_version": "1.60.0",
   "sap.app": {
-    "id": "cfa.asset.mass",
+    "id": "massupload.assets",
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "title": "{{appTitle}}",
@@ -11,7 +11,7 @@
     },
     "dataSources": {
       "mainService": {
-        "uri": "/sap/opu/odata4/sap/zui_cfa_amp_o4/srvd/sap/zui_cfa_amp/0001/",
+        "uri": "/sap/opu/odata4/sap/zui_amp_o4/srvd/sap/zui_amp/0001/",
         "type": "OData",
         "settings": {
           "odataVersion": "4.0"
@@ -20,8 +20,8 @@
     },
     "crossNavigation": {
       "inbounds": {
-        "ZCFAAssetMass-manage": {
-          "semanticObject": "ZCFAAssetMass",
+        "ZAssetMass-manage": {
+          "semanticObject": "ZAssetMass",
           "action": "manage",
           "title": "{{appTitle}}",
           "subTitle": "{{tileSubtitle}}",
@@ -31,8 +31,8 @@
             "additionalParameters": "allowed"
           }
         },
-        "ZCFAAssetMass-change": {
-          "semanticObject": "ZCFAAssetMass",
+        "ZAssetMass-change": {
+          "semanticObject": "ZAssetMass",
           "action": "change",
           "title": "{{tileChange}}",
           "subTitle": "{{tileSubtitle}}",
@@ -42,8 +42,8 @@
             "additionalParameters": "allowed"
           }
         },
-        "ZCFAAssetMass-create": {
-          "semanticObject": "ZCFAAssetMass",
+        "ZAssetMass-create": {
+          "semanticObject": "ZAssetMass",
           "action": "create",
           "title": "{{tileCreate}}",
           "subTitle": "{{tileSubtitle}}",
@@ -53,8 +53,8 @@
             "additionalParameters": "allowed"
           }
         },
-        "ZCFAAssetMass-retire": {
-          "semanticObject": "ZCFAAssetMass",
+        "ZAssetMass-retire": {
+          "semanticObject": "ZAssetMass",
           "action": "retire",
           "title": "{{tileRetire}}",
           "subTitle": "{{tileSubtitle}}",
@@ -64,8 +64,8 @@
             "additionalParameters": "allowed"
           }
         },
-        "ZCFAAssetMass-revalue": {
-          "semanticObject": "ZCFAAssetMass",
+        "ZAssetMass-revalue": {
+          "semanticObject": "ZAssetMass",
           "action": "revalue",
           "title": "{{tileReval}}",
           "subTitle": "{{tileSubtitle}}",
@@ -92,7 +92,7 @@
   },
   "sap.ui5": {
     "rootView": {
-      "viewName": "cfa.asset.mass.ext.view.Main",
+      "viewName": "massupload.assets.ext.view.Main",
       "type": "XML",
       "async": true,
       "id": "main"
@@ -116,7 +116,7 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "cfa.asset.mass.i18n.i18n"
+          "bundleName": "massupload.assets.i18n.i18n"
         }
       }
     },

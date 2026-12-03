@@ -1,8 +1,8 @@
 sap.ui.define([], function () {
 	"use strict";
 
-	var SRV = "/sap/opu/odata4/sap/zui_cfa_stoupl_o4/srvd/sap/zui_cfa_stoupl/0001/";
-	var NS = "com.sap.gateway.srvd.zui_cfa_stoupl.v0001.";
+	var SRV = "/sap/opu/odata4/sap/zui_stoupl_o4/srvd/sap/zui_stoupl/0001/";
+	var NS = "com.sap.gateway.srvd.zui_stoupl.v0001.";
 	var sToken = null;
 
 	function runKey(sRun, bActive) {

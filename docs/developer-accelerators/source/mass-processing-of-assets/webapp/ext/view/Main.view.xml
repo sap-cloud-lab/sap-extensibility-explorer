@@ -1,24 +1,24 @@
-<mvc:View controllerName="cfa.asset.mass.ext.controller.Main"
+<mvc:View controllerName="massupload.assets.ext.controller.Main"
   xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout"
   xmlns:u="sap.ui.unified" xmlns:t="sap.ui.table" height="100%">
   <NavContainer id="nav" height="100%" defaultTransitionName="slide">
 
     <!-- ============================================================ START: four KPI tiles -->
-    <Page id="pHub" showHeader="false" class="cfaAmp" enableScrolling="false">
+    <Page id="pHub" showHeader="false" class="appAmp" enableScrolling="false">
       <content>
-        <VBox class="cfaAmpWrap" height="100%" fitContainer="true">
-          <HBox alignItems="Center" justifyContent="SpaceBetween" class="cfaAmpHead">
+        <VBox class="appAmpWrap" height="100%" fitContainer="true">
+          <HBox alignItems="Center" justifyContent="SpaceBetween" class="appAmpHead">
             <Title text="Mass Processing of Assets" level="H1" titleStyle="H3"/>
             <Button icon="sap-icon://refresh" type="Transparent" tooltip="Refresh" press=".loadHub"/>
           </HBox>
-          <l:Grid defaultSpan="XL3 L3 M6 S12" hSpacing="1" vSpacing="1" class="cfaAmpTiles" width="100%" content="{ui>/hub/tiles}">
-            <GenericTile header="{ui>title}" subheader="{ui>sub}" press=".onTile" width="100%" class="cfaKpi">
+          <l:Grid defaultSpan="XL3 L3 M6 S12" hSpacing="1" vSpacing="1" class="appAmpTiles" width="100%" content="{ui>/hub/tiles}">
+            <GenericTile header="{ui>title}" subheader="{ui>sub}" press=".onTile" width="100%" class="appKpi">
               <TileContent footer="{ui>footer}">
                 <NumericContent value="{ui>waiting}" valueColor="{ui>color}" scale="{ui>unit}" withMargin="false" nullifyValue="false" animateTextChange="false"/>
               </TileContent>
             </GenericTile>
           </l:Grid>
-          <ScrollContainer vertical="true" horizontal="false" width="100%" height="100%" class="cfaHubList sapUiSmallMarginTop">
+          <ScrollContainer vertical="true" horizontal="false" width="100%" height="100%" class="appHubList sapUiSmallMarginTop">
           <layoutData><FlexItemData growFactor="1" baseSize="0"/></layoutData>
           <Table items="{ui>/hub/recent}" width="100%" sticky="HeaderToolbar,ColumnHeaders" growing="false" noDataText="No uploads yet">
             <headerToolbar><OverflowToolbar><Title text="Uploads, All Scenarios ({= ${ui>/hub/recent}.length})"/></OverflowToolbar></headerToolbar>
@@ -58,19 +58,19 @@
     </Page>
 
     <!-- ============================================================ SCENARIO: upload on top, uploads below -->
-    <Page id="pMain" title="{ui>/title}" showNavButton="true" navButtonPress=".onToHub" class="cfaAmp cfaAmpMain" showFooter="true">
+    <Page id="pMain" title="{ui>/title}" showNavButton="true" navButtonPress=".onToHub" class="appAmp appAmpMain" showFooter="true">
       <content>
-        <HBox class="cfaJeTop" justifyContent="Center" alignItems="Center" width="100%">
+        <HBox class="appJeTop" justifyContent="Center" alignItems="Center" width="100%">
           <u:FileUploader id="file" name="file" width="22rem" placeholder="Choose a template-based file to upload." icon="sap-icon://browse-folder"
-            iconOnly="true" buttonOnly="false" fileType="xlsx" change=".onFile" typeMissmatch=".onFileType" sameFilenameAllowed="true" class="cfaJeFile"/>
-          <HBox alignItems="Center" class="cfaJeLinks">
+            iconOnly="true" buttonOnly="false" fileType="xlsx" change=".onFile" typeMissmatch=".onFileType" sameFilenameAllowed="true" class="appJeFile"/>
+          <HBox alignItems="Center" class="appJeLinks">
             <Link text="Download Template" press=".onDownloadEmpty"/>
-            <Text text="|" class="cfaJeSep"/>
+            <Text text="|" class="appJeSep"/>
             <Link text="Download Asset Data" press=".onGoDownload"/>
           </HBox>
         </HBox>
-        <VBox class="cfaJeBody">
-          <VBox class="cfaJeBox" width="100%">
+        <VBox class="appJeBody">
+          <VBox class="appJeBox" width="100%">
           <Table id="runs" items="{ui>/runs}" mode="MultiSelect" width="100%" sticky="ColumnHeaders,HeaderToolbar" growing="true" growingThreshold="50"
             noDataText="To start, upload a file or select a date range.">
             <headerToolbar>
@@ -126,12 +126,12 @@
     </Page>
 
     <!-- ============================================================ DOWNLOAD (navigation target) -->
-    <Page id="pDownload" title="Download Asset Data · {ui>/title}" showNavButton="true" navButtonPress=".onToScenario" class="cfaAmp">
+    <Page id="pDownload" title="Download Asset Data · {ui>/title}" showNavButton="true" navButtonPress=".onToScenario" class="appAmp">
       <content>
-        <VBox class="cfaAmpWrap">
+        <VBox class="appAmpWrap">
           <MessageStrip type="Information" showIcon="true"
             text="Select the assets and the fields to change. The file comes back with today's values; change only the cells you need and upload it on the main screen. When you change a time-dependent field (cost centre, functional area, plant, location…), its Valid From is mandatory - it is pre-filled with the date below. No back-dating."/>
-          <Panel headerText="{= ${ui>/process} === 'CREATE' ? 'Start From Existing Assets (Optional)' : 'Select the Assets'}" expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop cfaAmpPanel">
+          <Panel headerText="{= ${ui>/process} === 'CREATE' ? 'Start From Existing Assets (Optional)' : 'Select the Assets'}" expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop appAmpPanel">
             <l:Grid defaultSpan="XL2 L3 M4 S12" vSpacing="0.5" width="100%">
               <VBox><Label text="Company Code" required="true"/>
                 <Input value="{ui>/f/cc}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
@@ -176,12 +176,12 @@
                 <layoutData><l:GridData span="XL2 L3 M4 S12" indentXL="{= ${ui>/process} === 'CHANGE' ? 2 : 6}" indentL="{= ${ui>/process} === 'CHANGE' ? 9 : 6}"/></layoutData></VBox>
             </l:Grid>
           </Panel>
-          <Panel expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop cfaAmpPanel" visible="{= ${ui>/process} !== 'CREATE'}">
+          <Panel expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop appAmpPanel" visible="{= ${ui>/process} !== 'CREATE'}">
             <headerToolbar>
               <OverflowToolbar>
                 <Title text="{= ${ui>/go/done} ? 'Assets (' + ${ui>/go/count} + ')' : 'Assets'}"/>
                 <ToolbarSpacer/>
-                <Text text="{ui>/go/note}" class="cfaAmpSub"/>
+                <Text text="{ui>/go/note}" class="appAmpSub"/>
               </OverflowToolbar>
             </headerToolbar>
             <ScrollContainer vertical="true" horizontal="false" width="100%" height="{= ${ui>/go/rows}.length > 10 ? '26rem' : 'auto'}">
@@ -219,7 +219,7 @@
             </Table>
             </ScrollContainer>
           </Panel>
-          <Panel expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop cfaAmpPanel">
+          <Panel expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop appAmpPanel">
             <headerToolbar>
               <OverflowToolbar>
                 <Title text="Fields to Change ({ui>/selCount} of {ui>/fieldCount})"/>
@@ -231,7 +231,7 @@
                 <Button text="Save as My Default" icon="sap-icon://save" press=".onFieldsSave"/>
               </OverflowToolbar>
             </headerToolbar>
-            <Text text="Valid From columns are added automatically when a time-dependent field is chosen. Reference columns (asset class, the cost centre's functional area) are added for information and are ignored on upload." class="sapUiTinyMarginBottom cfaAmpSub"/>
+            <Text text="Valid From columns are added automatically when a time-dependent field is chosen. Reference columns (asset class, the cost centre's functional area) are added for information and are ignored on upload." class="sapUiTinyMarginBottom appAmpSub"/>
             <FlexBox id="fieldGroups" wrap="Wrap" alignItems="Start" width="100%"/>
           </Panel>
         </VBox>
@@ -248,14 +248,14 @@
     </Page>
 
     <!-- ============================================================ FILE (edit lines like STO) -->
-    <Page id="pFile" title="{ui>/title} · {ui>/run/RunId} · {ui>/run/FileName}" showNavButton="true" navButtonPress=".onBack" class="cfaAmp">
+    <Page id="pFile" title="{ui>/title} · {ui>/run/RunId} · {ui>/run/FileName}" showNavButton="true" navButtonPress=".onBack" class="appAmp">
       <content>
-        <VBox class="cfaAmpWrap" height="100%">
-          <MessageStrip text="{ui>/estimate}" type="None" showIcon="true" customIcon="sap-icon://history" visible="{= !!${ui>/estimate}}" class="cfaFileStrip"/>
+        <VBox class="appAmpWrap" height="100%">
+          <MessageStrip text="{ui>/estimate}" type="None" showIcon="true" customIcon="sap-icon://history" visible="{= !!${ui>/estimate}}" class="appFileStrip"/>
           <MessageStrip text="Posted lines are locked (grey, with a lock). To change a posted asset again, use Add Line or upload a new file. White boxes can be edited." type="Information" showIcon="true"
-            visible="{= ${ui>/fcnt/locked} > 0}" class="sapUiTinyMarginTop cfaFileStrip"/>
+            visible="{= ${ui>/fcnt/locked} > 0}" class="sapUiTinyMarginTop appFileStrip"/>
           <t:Table id="fileTable" rows="{ui>/fileView}" selectionMode="MultiToggle" visibleRowCountMode="Auto" minAutoRowCount="5"
-            enableColumnReordering="false" fixedColumnCount="3" width="100%" class="cfaFileTable">
+            enableColumnReordering="false" fixedColumnCount="3" width="100%" class="appFileTable">
             <t:layoutData><FlexItemData growFactor="1" baseSize="0"/></t:layoutData>
             <t:extension>
               <OverflowToolbar>

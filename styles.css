@@ -4355,3 +4355,27 @@ body[data-page="home"] .tools-heading h2 {
     padding: 50px 18px 16px;
   }
 }
+
+/* ---------------------------------------------------------------
+   No filter rail: cards use the full page width
+   --------------------------------------------------------------- */
+.scenario-browser > .filter-rail,
+body[data-page="samples"] .back-link,
+body[data-page="assets"] .back-link,
+body[data-page="accelerator-library"] .back-link,
+body[data-page="ai-accelerator-library"] .back-link {
+  display: none !important;
+}
+
+.scenario-browser,
+.asset-browser,
+.asset-browser.filters-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.scenario-browser .sample-grid,
+.asset-grid,
+.asset-browser.filters-collapsed .asset-grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}

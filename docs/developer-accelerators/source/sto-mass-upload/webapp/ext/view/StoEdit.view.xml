@@ -1,14 +1,14 @@
 <mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form" xmlns:plugins="sap.m.plugins"
 	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
-	controllerName="cfa.ihs.stoupl.ext.controller.StoEdit">
+	controllerName="massupload.sto.ext.controller.StoEdit">
 	<Page id="stoPage" showHeader="false" enableScrolling="true" busy="{ui>/busy}" class="sapUiNoContentPadding">
 		<content>
-			<FlexBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBeginEnd cfaEditHead">
+			<FlexBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBeginEnd appEditHead">
 				<Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back to upload list" press=".onBack"/>
 				<Title text="{ui>/title}" level="H2" titleStyle="H3" wrapping="true">
 					<layoutData><FlexItemData shrinkFactor="1" minWidth="0"/></layoutData></Title>
 				<ObjectStatus text="{ui>/statusText}" state="{ui>/state}" icon="{ui>/icon}" inverted="true"/>
-				<Text text="Total quantity: {ui>/totalQty}" wrapping="false" class="cfaEditQty"/>
+				<Text text="Total quantity: {ui>/totalQty}" wrapping="false" class="appEditQty"/>
 			</FlexBox>
 			<MessageStrip text="{ui>/stripText}" type="{ui>/stripType}" showIcon="true" visible="{= !!${ui>/stripText} }"
 				class="sapUiSmallMarginBeginEnd sapUiTinyMarginBottom"/>
@@ -18,7 +18,7 @@
 					<f:content>
 						<core:Title text="Organisation"/>
 						<Label text="Document Type"/><Text text="UD (Stock Transport Order)"/>
-						<Label text="Company Code"/><Text text="2000 (Country Fire Authority)"/>
+						<Label text="Company Code"/><Text text="2000"/>
 						<Label text="Purchasing Organisation"/><Text text="2000"/>
 						<Label text="Supplying Plant"/><Text text="2000"/>
 						<core:Title text="Order"/>
@@ -34,7 +34,7 @@
 					</f:content>
 				</f:SimpleForm>
 			</Panel>
-			<Table id="itemTable" items="{ui>/items}" class="sapUiSmallMarginBeginEnd sapUiSmallMarginTop cfaGrid" width="auto"
+			<Table id="itemTable" items="{ui>/items}" class="sapUiSmallMarginBeginEnd sapUiSmallMarginTop appGrid" width="auto"
 				sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true"
 				mode="{= ${ui>/editable} ? 'MultiSelect' : 'None' }" selectionChange=".onSelChange" autoPopinMode="true" popinLayout="GridSmall">
 				<dependents>
@@ -53,7 +53,7 @@
 							press=".onDeleteSelected" enabled="{= ${ui>/selCount} > 0 }" visible="{ui>/editable}"
 							tooltip="Delete the ticked lines from this STO for good"/>
 						<ToolbarSpacer/>
-						<Text text="Changes are checked against SAP when you choose Simulate or Post. Simulate never posts." visible="{ui>/editable}" class="cfaEditHint">
+						<Text text="Changes are checked against SAP when you choose Simulate or Post. Simulate never posts." visible="{ui>/editable}" class="appEditHint">
 							<layoutData><OverflowToolbarLayoutData priority="Disappear"/></layoutData></Text>
 					</OverflowToolbar>
 				</headerToolbar>

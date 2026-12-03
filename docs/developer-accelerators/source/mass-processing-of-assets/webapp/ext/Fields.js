@@ -132,7 +132,7 @@ sap.ui.define([], function () {
     },
     RETIRE: {
       title: "Asset - Mass Retirement",
-      intro: "One row per asset to retire. CFA uses RA20 for every retirement; key the original cost as revenue so DTF reporting gets the cost and depreciation split. Header text is at most 25 characters. Amounts are always positive.",
+      intro: "One row per asset to retire. Use RA20 for a retirement with revenue and RA21 for a retirement without revenue. Header text is at most 25 characters. Amounts are always positive.",
       fields: KEYS.concat(POSTCOMMON, [
         f("BusinessTransactionType", "Transaction Type", "pst", "C", { d: true, def: "RA20" }),
         f("FixedAssetRetirementType", "Retirement Type (1 = complete)", "pst"),

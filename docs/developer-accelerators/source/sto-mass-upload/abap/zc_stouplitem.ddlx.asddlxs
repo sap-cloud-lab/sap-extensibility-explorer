@@ -1,0 +1,68 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: { typeName: 'Line', typeNamePlural: 'Lines',
+                title: { type: #STANDARD, value: 'Product' },
+                description: { type: #STANDARD, value: 'StatusName' } },
+  presentationVariant: [{ sortOrder: [{ by: 'RowNo', direction: #ASC }],
+                          visualizations: [{ type: #AS_LINEITEM }] }]
+}
+annotate entity ZC_STOUplItem with
+{
+  @UI.facet: [ { id: 'Line', type: #IDENTIFICATION_REFERENCE, label: 'Line', position: 10 },
+               { id: 'Result', type: #FIELDGROUP_REFERENCE, targetQualifier: 'Result', label: 'Result', position: 20 } ]
+  @UI.hidden: true
+  ItemUuid;
+  @UI.hidden: true
+  RunUuid;
+  @UI: { lineItem: [ { position: 10, label: 'Row' } ], identification: [ { position: 10, label: 'Excel row' } ] }
+  RowNo;
+  @UI: { lineItem: [ { position: 20, label: 'Sequence' } ], identification: [ { position: 20, label: 'Sequence' } ] }
+  SequenceNo;
+  @UI: { lineItem: [ { position: 30, label: 'Order Type' } ], identification: [ { position: 30, label: 'Order Type' } ] }
+  OrderType;
+  @UI: { lineItem: [ { position: 40, label: 'Product Number' } ], identification: [ { position: 40, label: 'Product Number' } ] }
+  Product;
+  @UI: { lineItem: [ { position: 50, label: 'Plant', cssDefault.width: '6rem' } ], identification: [ { position: 50, label: 'Plant' } ] }
+  Plant;
+  @UI: { lineItem: [ { position: 60, label: 'Purch. Group' } ], identification: [ { position: 60, label: 'Purchasing Group' } ] }
+  PurchasingGroup;
+  @UI: { lineItem: [ { position: 70, label: 'PO Quantity' } ], identification: [ { position: 70, label: 'PO Quantity' } ] }
+  POQuantity;
+  @UI: { lineItem: [ { position: 80, label: 'GI Quantity' } ], identification: [ { position: 80, label: 'GI Quantity' } ] }
+  GIQuantity;
+  @UI: { lineItem: [ { position: 90, label: 'Cost Center' } ], identification: [ { position: 90, label: 'Cost Center' } ] }
+  CostCenter;
+  @UI: { lineItem: [ { position: 100, label: 'WBS Element' } ], identification: [ { position: 100, label: 'WBS Element' } ] }
+  WBSElement;
+  @UI: { lineItem: [ { position: 110, label: 'Text' } ], identification: [ { position: 110, label: 'Text' } ] }
+  ItemText;
+  @UI: { lineItem: [ { position: 120, label: 'G/L Account' } ], identification: [ { position: 120, label: 'G/L Account' } ] }
+  GLAccount;
+  @UI.hidden: true
+  Status;
+  @UI.hidden: true
+  StatusCriticality;
+  @UI: { lineItem: [ { position: 130, criticality: 'StatusCriticality', label: 'Status', importance: #HIGH } ],
+         fieldGroup: [ { qualifier: 'Result', position: 10, criticality: 'StatusCriticality', label: 'Status' } ] }
+  StatusName;
+  @UI: { lineItem: [ { position: 140, label: 'Message', importance: #HIGH } ],
+         fieldGroup: [ { qualifier: 'Result', position: 20, label: 'Message' } ] }
+  Message;
+  @UI: { lineItem: [ { position: 150, label: 'STO' } ], fieldGroup: [ { qualifier: 'Result', position: 30, label: 'Stock Transport Order' } ] }
+  StockTransportOrder;
+  @UI: { lineItem: [ { position: 160, label: 'STO Item' } ], fieldGroup: [ { qualifier: 'Result', position: 40, label: 'STO Item' } ] }
+  StockTransportOrderItem;
+  @UI: { lineItem: [ { position: 65, label: 'PG used' } ],
+         fieldGroup: [ { qualifier: 'Result', position: 50, label: 'Purchasing group used' } ] }
+  DerivedPurchasingGroup;
+  @UI.hidden: true
+  CreatedBy;
+  @UI.hidden: true
+  CreatedAt;
+  @UI.hidden: true
+  LastChangedBy;
+  @UI.hidden: true
+  LastChangedAt;
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

@@ -1,8 +1,0 @@
-@EndUserText.label: 'CFA asset mass processing'
-define service ZUI_CFA_AMP {
-  expose ZC_CFA_AmpRun      as UploadRun;
-  expose ZC_CFA_AmpItem     as UploadLine;
-  expose ZC_CFA_AmpMsg      as UploadMessage;
-  expose ZI_CFA_AMP_AssetDL as AssetData;
-  expose ZI_CFA_AMP_VH      as ValueHelp;
-}

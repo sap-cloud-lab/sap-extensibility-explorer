@@ -24,11 +24,11 @@ sap.ui.define([
 	};
 
 	// grey group lines ("Item 10", "Item 10 Acct Assgt 1") as in ME21N; added once to the page
-	if (!document.getElementById("cfaMsgStyle")) {
+	if (!document.getElementById("appMsgStyle")) {
 		var oStyle = document.createElement("style");
-		oStyle.id = "cfaMsgStyle";
-		oStyle.textContent = ".cfaMsgTable tr:has([data-grp='yes']) td{background:#eff1f2;font-weight:600}" +
-			".cfaMsgTable tr:has([data-grp='sto']) td{background:#dfe3e6;font-weight:700}";
+		oStyle.id = "appMsgStyle";
+		oStyle.textContent = ".appMsgTable tr:has([data-grp='yes']) td{background:#eff1f2;font-weight:600}" +
+			".appMsgTable tr:has([data-grp='sto']) td{background:#dfe3e6;font-weight:700}";
 		document.head.appendChild(oStyle);
 	}
 
@@ -127,7 +127,7 @@ sap.ui.define([
 						]
 					})
 				}
-			}).addStyleClass("cfaMsgTable");
+			}).addStyleClass("appMsgTable");
 
 			var oDlg = new Dialog({
 				title: sTitle || "Messages",

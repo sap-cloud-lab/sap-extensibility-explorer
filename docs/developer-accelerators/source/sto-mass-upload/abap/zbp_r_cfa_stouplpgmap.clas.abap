@@ -1,5 +1,0 @@
-CLASS zbp_r_cfa_stouplpgmap DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_cfa_stouplpgmap.
-ENDCLASS.
-
-CLASS zbp_r_cfa_stouplpgmap IMPLEMENTATION.
-ENDCLASS.
