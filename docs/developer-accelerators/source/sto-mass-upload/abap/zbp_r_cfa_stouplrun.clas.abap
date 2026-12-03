@@ -1,0 +1,5 @@
+CLASS zbp_r_cfa_stouplrun DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_cfa_stouplrun.
+ENDCLASS.
+
+CLASS zbp_r_cfa_stouplrun IMPLEMENTATION.
+ENDCLASS.

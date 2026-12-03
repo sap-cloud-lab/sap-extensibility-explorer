@@ -1,0 +1,92 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: { typeName: 'Upload Run', typeNamePlural: 'Upload Runs',
+                title: { type: #STANDARD, value: 'RunId' },
+                description: { type: #STANDARD, value: 'FileName' } },
+  presentationVariant: [{ sortOrder: [{ by: 'CreatedAt', direction: #DESC }],
+                          visualizations: [{ type: #AS_LINEITEM }] }]
+}
+annotate entity ZC_CFA_STOUplRun with
+{
+  @UI.facet: [
+    { id: 'HdrStatus', purpose: #HEADER, type: #DATAPOINT_REFERENCE, targetQualifier: 'Status', position: 10 },
+    { id: 'HdrLines',  purpose: #HEADER, type: #DATAPOINT_REFERENCE, targetQualifier: 'Lines', position: 20 },
+    { id: 'HdrErrors', purpose: #HEADER, type: #DATAPOINT_REFERENCE, targetQualifier: 'Errors', position: 30 },
+    { id: 'HdrPosted', purpose: #HEADER, type: #DATAPOINT_REFERENCE, targetQualifier: 'Posted', position: 40 },
+    { id: 'Upload', type: #IDENTIFICATION_REFERENCE, label: 'Upload file', position: 10 },
+    { id: 'Result', type: #FIELDGROUP_REFERENCE, targetQualifier: 'Result', label: 'Result', position: 20 },
+    { id: 'Lines', type: #LINEITEM_REFERENCE, targetElement: '_Item', label: 'Lines', position: 30 },
+    { id: 'Admin', type: #FIELDGROUP_REFERENCE, targetQualifier: 'Admin', label: 'Created and changed', position: 40 } ]
+
+  @UI.hidden: true
+  RunUuid;
+
+  @UI: { lineItem: [ { position: 10, importance: #HIGH, label: 'Upload run' },
+                     { type: #FOR_ACTION, dataAction: 'checkRun', label: 'Check' },
+                     { type: #FOR_ACTION, dataAction: 'postRun', label: 'Post' } ],
+         identification: [ { position: 10, label: 'Upload run' },
+                           { type: #FOR_ACTION, dataAction: 'checkRun', label: 'Check' },
+                           { type: #FOR_ACTION, dataAction: 'postRun', label: 'Post' } ],
+         selectionField: [ { position: 10 } ] }
+  @EndUserText.label: 'Upload run'
+  RunId;
+
+  @UI: { lineItem: [ { position: 20, importance: #HIGH, label: 'File name' } ],
+         identification: [ { position: 30, label: 'File name' } ] }
+  FileName;
+
+  @UI: { identification: [ { position: 20, label: 'Excel file (.xlsx)' } ] }
+  Attachment;
+
+  @UI.hidden: true
+  MimeType;
+
+  @UI.hidden: true
+  Status;
+  @UI.hidden: true
+  StatusCriticality;
+
+  @UI: { lineItem: [ { position: 30, importance: #HIGH, criticality: 'StatusCriticality', label: 'Status' } ],
+         dataPoint: { qualifier: 'Status', title: 'Status', criticality: 'StatusCriticality' },
+         fieldGroup: [ { qualifier: 'Result', position: 10, criticality: 'StatusCriticality', label: 'Status' } ] }
+  @EndUserText.label: 'Status'
+  StatusName;
+
+  @UI.hidden: true
+  JobMode;
+
+  @UI: { lineItem: [ { position: 40, label: 'Lines' } ],
+         dataPoint: { qualifier: 'Lines', title: 'Lines' },
+         fieldGroup: [ { qualifier: 'Result', position: 20, label: 'Lines' } ] }
+  TotalLines;
+  @UI: { lineItem: [ { position: 50, label: 'OK' } ], fieldGroup: [ { qualifier: 'Result', position: 30, label: 'OK' } ] }
+  OkLines;
+  @UI: { lineItem: [ { position: 60, label: 'Warnings' } ], fieldGroup: [ { qualifier: 'Result', position: 40, label: 'Warnings' } ] }
+  WarningLines;
+  @UI: { lineItem: [ { position: 70, label: 'Errors' } ],
+         dataPoint: { qualifier: 'Errors', title: 'Errors' },
+         fieldGroup: [ { qualifier: 'Result', position: 50, label: 'Errors' } ] }
+  ErrorLines;
+  @UI: { lineItem: [ { position: 80, label: 'Posted' } ],
+         dataPoint: { qualifier: 'Posted', title: 'Lines posted' },
+         fieldGroup: [ { qualifier: 'Result', position: 60, label: 'Lines posted' } ] }
+  PostedLines;
+  @UI: { lineItem: [ { position: 90, label: 'STOs created' } ], fieldGroup: [ { qualifier: 'Result', position: 70, label: 'STOs created' } ] }
+  StoCount;
+  @UI: { fieldGroup: [ { qualifier: 'Result', position: 80, label: 'Last message' } ] }
+  StatusText;
+  @UI: { fieldGroup: [ { qualifier: 'Result', position: 90, label: 'Last processed' } ] }
+  ProcessedAt;
+
+  @UI: { lineItem: [ { position: 100, label: 'Created by' } ], selectionField: [ { position: 20 } ],
+         fieldGroup: [ { qualifier: 'Admin', position: 10, label: 'Created by' } ] }
+  CreatedBy;
+  @UI: { lineItem: [ { position: 110, label: 'Created on' } ], fieldGroup: [ { qualifier: 'Admin', position: 20, label: 'Created on' } ] }
+  CreatedAt;
+  @UI: { fieldGroup: [ { qualifier: 'Admin', position: 30, label: 'Changed by' } ] }
+  LastChangedBy;
+  @UI: { fieldGroup: [ { qualifier: 'Admin', position: 40, label: 'Changed on' } ] }
+  LastChangedAt;
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

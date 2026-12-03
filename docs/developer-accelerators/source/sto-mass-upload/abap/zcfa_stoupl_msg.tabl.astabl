@@ -1,0 +1,22 @@
+@EndUserText.label : 'IH&S STO upload - SAP messages'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zcfa_stoupl_msg {
+
+  key client   : abap.clnt not null;
+  key msg_uuid : sysuuid_x16 not null;
+  run_uuid     : sysuuid_x16;
+  seq_no       : abap.int4;
+  row_no       : abap.int4;
+  item_no      : abap.int4;
+  kind         : abap.char(1);
+  severity     : abap.char(1);
+  msgid        : abap.char(20);
+  msgno        : abap.numc(3);
+  text         : abap.char(255);
+  sort_no      : abap.int4;
+  created_at   : timestampl;
+
+}

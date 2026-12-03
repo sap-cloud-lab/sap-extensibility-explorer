@@ -1,0 +1,22 @@
+@EndUserText.label : 'CFA asset mass processing - messages'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zcfa_amp_msg {
+
+  key client   : abap.clnt not null;
+  key msg_uuid : sysuuid_x16 not null;
+  run_uuid     : sysuuid_x16;
+  item_uuid    : sysuuid_x16;
+  line_no      : abap.int4;
+  source       : abap.char(1);
+  severity     : abap.char(1);
+  field_name   : abap.char(40);
+  msgid        : abap.char(20);
+  msgno        : abap.char(3);
+  text         : abap.char(255);
+  sort_no      : abap.int4;
+  created_at   : abp_creation_tstmpl;
+
+}

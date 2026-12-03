@@ -4237,6 +4237,415 @@ SAP escalation request:
                     ],
         "url":  "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/content-updates/docs/customer-accelerators/ip19-maintenance-report-requirement.md",
         "linkLabel":  "Open implementation notes"
+    },
+    {
+        "id": "customer-sto-mass-upload-developer",
+        "laneKey": "developer",
+        "source": "Customer",
+        "sourceType": "Customer Accelerator",
+        "title": "STO Mass Upload",
+        "status": "Customer accelerator",
+        "pattern": "RAP Mass Processing",
+        "description": "Upload hundreds of stock transport orders from Excel, check them against SAP without saving, fix errors in place, then post only the clean ones.",
+        "function": "On-stack RAP app that groups spreadsheet lines into STOs, simulates every STO through I_StockTransportOrderTP, shows SAP's messages ME21N-style, and posts in the background with bgPF.",
+        "summary": "An on-stack ABAP Cloud (RAP) and SAPUI5 app that turns a planner's STO spreadsheet into checked, posted stock transport orders — no BTP runtime, no integration user.",
+        "useCase": "Use this when planners raise stock transport orders in bulk (stock and consumables) from a spreadsheet, need to see every SAP error before anything is saved, and want held lines corrected and re-posted by the business without IT.",
+        "workingExample": [
+            {
+                "html": "<p>Planner uploads the standard template. The app groups lines by Sequence into one STO each, simulates them in SAP, and holds the STOs with errors. The planner opens a held STO, sees SAP's messages per row, fixes the line, adds a line, simulates again and posts.</p><p><strong>Demo recording (83 seconds)</strong></p><video controls preload=\"metadata\" playsinline poster=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload-step1.png\" style=\"width:100%;max-width:1512px;border:1px solid #dde2de;background:#fff\" src=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload.mp4\"></video><p style=\"margin-top:18px\"><strong>Step by step</strong></p><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload-step1.png\" alt=\"Uploads list with status chips and one-line message summaries\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 1: Uploads list with status chips and one-line message summaries</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload-step2.png\" alt=\"Filter to held uploads\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 2: Filter to held uploads</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload-step3.png\" alt=\"SAP messages for every STO in the upload\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 3: SAP messages for every STO in the upload</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload-step4.png\" alt=\"Open one STO from the upload\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 4: Open one STO from the upload</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload-step5.png\" alt=\"Edit Stock Transport Order: SAP messages for a row\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 5: Edit Stock Transport Order: SAP messages for a row</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-01-sto-mass-upload-step6.png\" alt=\"Line added below the last row, ready to simulate\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 6: Line added below the last row, ready to simulate</figcaption></figure>"
+            }
+        ],
+        "whenToUse": "Choose this when STO volumes are too high for one-at-a-time entry, the logic must live inside S/4HANA under the customer's transport and role model, and SAP's released STO business object (I_StockTransportOrderTP) covers the fields needed.",
+        "implementation": [
+            "Confirm the STO document type, supplying plant, purchasing organisation, company code, receiving plants and purchasing groups with the logistics team.",
+            "Confirm how consumable STOs are flagged (reference build reads custom field YY1_ConsumptionIndicat_PLT) and which account assignment they need (cost centre or WBS, plus G/L account).",
+            "Create the 7 tables (run, item, message, purchasing-group map, and 3 draft tables) in a new package under an open transport.",
+            "Create the 8 value-help views and the ZR_ interface views; set the customer's company code and consumable field.",
+            "Create the ZC_ projection views and metadata extensions, then the behaviour definitions (managed, with draft) and behaviour classes.",
+            "Create ZCL_CFA_STOUPL_XLSX (reads the template with XCO), ZCL_CFA_STOUPL_ENGINE (simulate and post through I_StockTransportOrderTP) and ZCL_CFA_STOUPL_OP (bgPF operation); set the engine constants.",
+            "Create and publish service ZUI_CFA_STOUPL with OData V4 UI binding ZUI_CFA_STOUPL_O4.",
+            "Deploy the SAPUI5 app as BSP ZCFA_IHS_STOUPL; create the IAM app, business catalog and business role; assign planners.",
+            "Maintain the plant-to-purchasing-group map in the app.",
+            "Run the test script, then release the transport to test and production with the customer's change approvals."
+        ],
+        "technicalNotes": {
+            "title": "Technical Design And Escalation Notes",
+            "bullets": [
+                "RAP business object ZR_CFA_STOUPLRUN (managed, with draft): Run → Item → Message; actions checkRun, postRun, processRun on the run and postSequence on one STO; determinations parseFile, setRunId, setRowNo, resetStatus.",
+                "Every STO is built with EML MODIFY ENTITIES OF I_StockTransportOrderTP (header, items, item notes, account assignment) and checked with COMMIT ENTITIES IN SIMULATION MODE; nothing is saved until Post.",
+                "Posting uses COMMIT ENTITIES BEGIN … END; the STO number and item go back on each line.",
+                "Background processing: bgPF (cl_bgmc_process_factory) with ZCL_CFA_STOUPL_OP implementing if_bgmc_op_single_tx_uncontr; 2,000 lines per chunk, at most 6 chunks; at most 500 lines per STO.",
+                "SAP messages are stored per row with group (Header, Item, Account assignment), type, message class and number, as ME21N shows them; early (build) and late (save) messages are both logged.",
+                "Delivery address is written to the item through I_PurchaseOrderTP_2 because the STO business object only reads it; SAP does not keep a manual address on STO items in every case.",
+                "Customer-specific values: STO type UD, company code / supplying plant / purchasing org 2000, currency AUD, storage location 0001, company code filter in the G/L, cost-centre and WBS value helps, custom field YY1_ConsumptionIndicat_PLT.",
+                "Open SAP case 1713786 (High): consumables search help and grid behaviour in the standard product search.",
+                "In EML source the child entity is written zr_cfa_stouplrun\\\\Item (doubled backslash)."
+            ],
+            "codeTitle": "Simulate one STO through the released STO business object (ZCL_CFA_STOUPL_ENGINE)",
+            "code": "MODIFY ENTITIES OF i_stocktransportordertp\n  ENTITY StockTransportOrder\n    CREATE FIELDS ( StockTransportOrderType CompanyCode PurchasingOrganization\n                    PurchasingGroup SupplyingPlant DocumentCurrency )\n    WITH lt_hdr\n    CREATE BY \\_StockTransportOrderItem\n    FIELDS ( Plant Product OrderQuantity OrderQuantityUnit StorageLocation AccountAssignmentCategory )\n    WITH lt_itm\n  ENTITY StockTransportOrderItem\n    CREATE BY \\_STOItemNote FIELDS ( TextObjectType Language PlainLongText ) WITH lt_note\n    CREATE BY \\_STOAccountAssignment FIELDS ( CostCenter WBSElementExternalID GLAccount ) WITH lt_acc\n  MAPPED DATA(ls_mapped) FAILED DATA(ls_failed) REPORTED DATA(ls_reported).\n\nIF iv_mode = 'C'.\n  \" test run: SAP's save checks, nothing is saved\n  COMMIT ENTITIES IN SIMULATION MODE\n    RESPONSE OF i_stocktransportordertp\n    FAILED DATA(ls_cfailed) REPORTED DATA(ls_creported).\nENDIF.\n\n\" Background start (ZCL_CFA_STOUPL_ENGINE=>start)\nDATA(lo_process) = cl_bgmc_process_factory=>get_default( )->create( ).\nlo_process->set_name( |IHS STO upload { iv_mode } { lv_chunk + 1 }/{ lv_chunks }| ).\nlo_process->set_operation_tx_uncontrolled( NEW zcl_cfa_stoupl_op( iv_run_uuid = iv_run_uuid\n                                                                    iv_mode     = iv_mode\n                                                                    iv_chunk    = lv_chunk\n                                                                    iv_chunks   = lv_chunks ) ).\nlo_process->save_for_execution( )."
+        },
+        "collapsibleSections": [
+            {
+                "title": "Business Detail: What The App Does",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Step</th><th>Screen</th><th>What happens</th></tr></thead><tbody><tr><td>1</td><td>Upload</td><td>Choose the .xlsx (or download the template). The file is read on the server with XCO. Each upload gets a temporary ID.</td></tr><tr><td>2</td><td>Upload row</td><td>Lines are grouped by Sequence into one STO each; status chips (1 ready, 2 held) and a one-line message summary (1 duplicate, 6 warnings).</td></tr><tr><td>3</td><td>Simulate</td><td>Background check of every STO in SAP simulation mode; SAP's messages stored per row.</td></tr><tr><td>4</td><td>Messages</td><td>All SAP messages for the upload or one STO, grouped Header / Item / Account assignment.</td></tr><tr><td>5</td><td>Edit Stock Transport Order</td><td>Draft edit of one STO: change any field, Add line, delete lines, Errors-only filter.</td></tr><tr><td>6</td><td>Post</td><td>Clean STOs post in the background; STO numbers on each line; held lines stay; Download Unposted Lines.</td></tr><tr><td>—</td><td>Duplicate check</td><td>Warns when the same product, plant and quantity was uploaded recently.</td></tr><tr><td>—</td><td>Purchasing group map</td><td>Plant-to-purchasing-group map; derived when there is one, must be chosen when there are several.</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Test Script",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>#</th><th>Test</th><th>Expected</th></tr></thead><tbody><tr><td>1</td><td>Upload template with 3 sequences (2 stock, 1 consumable)</td><td>3 STOs on one upload, not simulated</td></tr><tr><td>2</td><td>Simulate</td><td>Ready or Held with SAP messages; nothing in SAP</td></tr><tr><td>3</td><td>Consumable line without cost centre</td><td>Held: consumables need a cost centre or WBS element</td></tr><tr><td>4</td><td>Plant with two purchasing groups, none given</td><td>Held: choose a purchasing group</td></tr><tr><td>5</td><td>Edit held STO, fix, Add line, simulate</td><td>New row numbered after the last; STO Ready</td></tr><tr><td>6</td><td>Post</td><td>STO numbers on every line; visible in the standard STO app</td></tr><tr><td>7</td><td>Upload the same file again</td><td>Duplicate warning</td></tr><tr><td>8</td><td>2,500-line file</td><td>Two background chunks, no timeout</td></tr><tr><td>9</td><td>User without the role</td><td>No tile; service returns 403</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Object Inventory",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Layer</th><th>Objects</th></tr></thead><tbody><tr><td>Tables</td><td>ZCFA_STOUPL_RUN, _ITM, _MSG, _PGM; draft tables _RUND, _ITMD, _PGMD</td></tr><tr><td>Data definitions</td><td>ZR_/ZC_CFA_STOUPLRUN, ZR_/ZC_CFA_STOUPLITEM, ZC_CFA_STOUPLMSG, ZR_/ZC_CFA_STOUPLPGMAP, ZC_CFA_STOUPLUPLOADER, 8 value helps ZI_CFA_STOUPL_VH*</td></tr><tr><td>Metadata extensions</td><td>ZC_CFA_STOUPLRUN, ZC_CFA_STOUPLITEM, ZC_CFA_STOUPLPGMAP</td></tr><tr><td>Behaviour</td><td>ZR_/ZC_CFA_STOUPLRUN, ZR_/ZC_CFA_STOUPLPGMAP; classes ZBP_R_CFA_STOUPLRUN, ZBP_R_CFA_STOUPLPGMAP</td></tr><tr><td>Engine</td><td>ZCL_CFA_STOUPL_ENGINE (978 lines), ZCL_CFA_STOUPL_OP, ZCL_CFA_STOUPL_XLSX</td></tr><tr><td>Service</td><td>ZUI_CFA_STOUPL, binding ZUI_CFA_STOUPL_O4 (OData V4 UI)</td></tr><tr><td>Front end</td><td>BSP ZCFA_IHS_STOUPL (SAPUI5 freestyle)</td></tr><tr><td>Authorisation</td><td>IAM app ZCFA_IHS_STOUPL_EXT, catalog ZCFA_IHS_STOUPL_BC_0001</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Values To Change For A New Customer",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Where</th><th>Reference value</th><th>Change to</th></tr></thead><tbody><tr><td>ZCL_CFA_STOUPL_ENGINE constants</td><td>STO type UD, company code / supplying plant / purchasing org 2000, AUD, storage location 0001</td><td>Customer's STO type and org units</td></tr><tr><td>Value helps (G/L, cost centre, WBS)</td><td>where CompanyCode = '2000'</td><td>Customer company code</td></tr><tr><td>ZI_CFA_STOUPL_VHPROD</td><td>YY1_ConsumptionIndicat_PLT</td><td>Customer's consumable flag, or remove</td></tr><tr><td>ZBP_R_CFA_STOUPLPGMAP</td><td>Plant 2000 → groups 704 SLC, 705 PPCSE</td><td>Customer plants and purchasing groups</td></tr><tr><td>Namespace</td><td>Z…CFA…</td><td>Customer prefix</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Rebuild Runbook For A New Tenant",
+                "html": "<ol><li>Prerequisites: developer user and role, package, open transport, STO scope active.</li><li>Create the 7 tables (run, item, message, map, then the 3 draft tables); activate.</li><li>Create the value helps and ZR_ views; replace company code and custom field; activate.</li><li>Create ZC_ views and metadata extensions; activate.</li><li>Create behaviour definitions ZR_ then ZC_ for run and map; create the behaviour classes (ADT quick fix), paste sources, activate together.</li><li>Create ZCL_CFA_STOUPL_XLSX, ZCL_CFA_STOUPL_ENGINE, ZCL_CFA_STOUPL_OP; set constants; activate.</li><li>Create and publish service ZUI_CFA_STOUPL and binding ZUI_CFA_STOUPL_O4.</li><li>Deploy webapp/ as BSP ZCFA_IHS_STOUPL; bump applicationVersion each deploy.</li><li>Create IAM app, business catalog and role; assign users.</li><li>Run the test script; release the transport.</li></ol>"
+            }
+        ],
+        "sources": [
+            {
+                "label": "Source code repository: STO Mass Upload (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/sto-mass-upload"
+            },
+            {
+                "label": "Implementation notes: STO Mass Upload",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/sto-mass-upload.md"
+            },
+            {
+                "label": "SAP Business Accelerator Hub: Stock Transport Order (I_StockTransportOrderTP)",
+                "url": "https://api.sap.com/cdsviews/I_StockTransportOrderTP"
+            },
+            {
+                "label": "SAP Business Accelerator Hub: SAP S/4HANA Cloud Public Edition APIs",
+                "url": "https://api.sap.com/products/SAPS4HANACloud/apis/all"
+            }
+        ],
+        "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/sto-mass-upload.md",
+        "linkLabel": "Open implementation notes",
+        "nextStep": "Confirm STO type, plants, purchasing groups and the consumable flag with the customer, then rebuild in their development tenant with the runbook and run the test script."
+    },
+    {
+        "id": "customer-asset-mass-change-developer",
+        "laneKey": "developer",
+        "source": "Customer",
+        "sourceType": "Customer Accelerator",
+        "title": "Asset Mass Change",
+        "status": "Customer accelerator",
+        "pattern": "RAP Mass Processing",
+        "description": "Change many fixed asset masters from one Excel file — only the chosen fields, with time-dependent periods handled correctly.",
+        "function": "Change many fixed asset masters from one Excel file — only the chosen fields, with time-dependent periods handled correctly.",
+        "summary": "Select assets, choose the fields to change, download them prefilled, change in Excel, check every line, then send each change to SAP through the released fixed asset API.",
+        "useCase": "Use this for cost-centre or functional-area realignments, location moves, inventory numbers and depreciation-term changes across many assets, when Public Edition has no mass change for asset master data.",
+        "workingExample": [
+            {
+                "html": "<p>The asset accountant opens the start screen, downloads asset data for the assets in scope with only the fields to change, uploads the changed file, fixes an error in the line editor, saves and simulates, then changes the assets in SAP.</p><p><strong>Demo recording (85 seconds)</strong></p><video controls preload=\"metadata\" playsinline poster=\"assets/working-examples/rap-apps/demo-02-asset-mass-change-step1.png\" style=\"width:100%;max-width:1512px;border:1px solid #dde2de;background:#fff\" src=\"assets/working-examples/rap-apps/demo-02-asset-mass-change.mp4\"></video><p style=\"margin-top:18px\"><strong>Step by step</strong></p><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-02-asset-mass-change-step1.png\" alt=\"Start screen: KPI tiles per scenario and every upload\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 1: Start screen: KPI tiles per scenario and every upload</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-02-asset-mass-change-step5.png\" alt=\"Download Asset Data: select assets and the fields to change\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 2: Download Asset Data: select assets and the fields to change</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-02-asset-mass-change-step2.png\" alt=\"Line editor: a line failed in SAP\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 3: Line editor: a line failed in SAP</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-02-asset-mass-change-step3.png\" alt=\"Fix the value in place\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 4: Fix the value in place</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-02-asset-mass-change-step4.png\" alt=\"Save and Simulate before changing in SAP\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 5: Save and Simulate before changing in SAP</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-02-asset-mass-change-step6.png\" alt=\"Mass Change uploads with status and counts\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 6: Mass Change uploads with status and counts</figcaption></figure>"
+            }
+        ],
+        "whenToUse": "Choose this when asset master changes come in batches, must be time-dependent and auditable, and a CPI or BTP mass-change pipeline would be too heavy to build and support.",
+        "implementation": [
+            "Confirm the company codes, asset classes and fields in scope (general, inventory, origin, account assignment, capitalisation, depreciation terms).",
+            "Check each asset class screen layout: fields the layout hides or locks are refused by SAP.",
+            "Rebuild the shared asset platform (tables, views, behaviour, ZCL_CFA_AMP_CHECK, service, BSP) with the runbook.",
+            "Create the Mass Change tile, IAM app ZCFA_AMP_EXT including the app service and API_FIXEDASSET, catalog and role.",
+            "Set the default company code, ledger and depreciation area in the front end.",
+            "Run the test script: no Valid From, back-dated Valid From, new period, update of an existing period, nothing to change.",
+            "Release the transport with the customer's change approvals."
+        ],
+        "technicalNotes": {
+            "title": "Technical Design And Escalation Notes",
+            "bullets": [
+                "Posts through API_FIXEDASSET action FixedAsset(...)/SAP__self.Change, from the browser as the logged-in user (CSRF token, If-Match *), so SAP's checks, authorisations and change documents apply.",
+                "Only fields that differ from the downloaded values are sent: SAP refuses derived fields such as profit centre even when unchanged.",
+                "Account assignment is time-dependent: Account Assignment Valid From is mandatory, never in the past; an existing start date updates that period (action 02), a new date creates a new period (action 01).",
+                "Depreciation terms take Depreciation Valid From (mandatory, not back-dated); area defaults to 01; error if the asset has no terms in area 01.",
+                "Checks run on the server in ZCL_CFA_AMP_CHECK against released CDS views (I_FixedAsset, I_FixedAssetAssgmt, I_AssetValuationForLedger and master-data views) before anything is sent.",
+                "Known limit: assets under construction in the reference tenant lock functional area (SAP message FAA_MD/503)."
+            ],
+            "codeTitle": "Only changed fields, time-dependent periods, and the A2X call (ext/Api.js)",
+            "code": "function onlyChanged(kv) {\n  var before = kv.__before || {}, out = {};\n  Object.keys(kv).forEach(function (k) {\n    if (k === \"__before\") { return; }\n    if ([\"CompanyCode\", \"MasterFixedAsset\", \"FixedAsset\", \"AssgmtValidFrom\", \"AssgmtAction\",\n         \"DeprValidFrom\", \"DeprAction\", \"AssetDepreciationArea\", \"Ledger\"].indexOf(k) >= 0 ||\n        !same(before[k], kv[k])) { out[k] = kv[k]; }\n  });\n  return out;\n}\nfunction changeBody(kv) {\n  kv = onlyChanged(kv);\n  var b = {};\n  var a = pick(kv, ACC, NUMS);          // cost centre, profit centre, plant, location, functional area, ...\n  if (a) { a.ValidityStartDate = kv.AssgmtValidFrom; a.FixedAssetObjectActionCode = kv.AssgmtAction || \"02\";\n           b._AccountAssignment = [a]; }\n  // general, inventory, origin, ledger 0L, valuation area 01 and time-based depreciation terms built the same way\n  return b;\n}\n\n// ext/Api.js — the browser posts each checked line through SAP's released A2X API, as the logged-in user\nvar API = {\n  CHANGE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  CREATE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  RETIRE: \"/sap/opu/odata4/sap/api_fixedassetretirement/srvd_a2x/sap/fixedassetretirement/0001/\",\n  REVAL:  \"/sap/opu/odata4/sap/api_fixedassetrevaluation/srvd_a2x/sap/fixedassetrevaluation/0001/\"\n};\nfunction request(process, kv, lineNo) {\n  if (process === \"CHANGE\") {\n    return { base: API.CHANGE, path: \"FixedAsset(CompanyCode=\" + q(kv.CompanyCode) + \",MasterFixedAsset=\" +\n      q(kv.MasterFixedAsset) + \",FixedAsset=\" + q(kv.FixedAsset || \"0\") + \")/SAP__self.Change\",\n      body: changeBody(kv), ifMatch: true };\n  }\n  if (process === \"CREATE\") {\n    return { base: API.CREATE, path: \"FixedAsset/SAP__self.\" +\n      (kv.MasterFixedAsset ? \"CreateFixedAsset\" : \"CreateMasterFixedAsset\"), body: createBody(kv) };\n  }\n  var b = pick(kv, process === \"RETIRE\" ? RET : REV, NUMS) || {};\n  b.ReferenceDocumentItem = String(lineNo);\n  b.FixedAsset = b.FixedAsset || \"0\";\n  return { base: API[process], path: (process === \"RETIRE\" ? \"FixedAssetRetirement\" : \"FixedAssetRevaluation\") +\n    \"/SAP__self.Post\", body: b };\n}\n// after the call: action recordResult writes status, journal entry / asset number and SAP messages to the line\n"
+        },
+        "collapsibleSections": [
+            {
+                "title": "Business Detail: What The App Does",
+                "html": "<ul><li><strong>Start screen</strong> — KPI tiles per scenario and all uploads.</li><li><strong>Download Asset Data</strong> — select by company code, asset range, class, cost centre, profit centre, plant, location, functional area; choose key date and fields; optional functional-area fix (assets whose functional area differs from their cost centre's).</li><li><strong>Upload</strong> — one line per asset.</li><li><strong>Line editor</strong> (full screen) — All / Errors / Ready / Changed; edit cells; add or delete lines; download unposted lines.</li><li><strong>Save and Simulate</strong> — server checks; lines Ready or Error.</li><li><strong>Change in SAP</strong> — each Ready line sent to SAP; SAP's messages on the line.</li></ul>"
+            },
+            {
+                "title": "Test Script",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>#</th><th>Test</th><th>Expected</th></tr></thead><tbody><tr><td>1</td><td>Download 5 assets with cost centre and functional area</td><td>File prefilled with today's values</td></tr><tr><td>2</td><td>Change cost centre without Valid From</td><td>Error: Valid From is mandatory</td></tr><tr><td>3</td><td>Valid From in the past</td><td>Error: back-dating not allowed</td></tr><tr><td>4</td><td>Valid From 1st of next period</td><td>Info: new period; line Ready</td></tr><tr><td>5</td><td>Change in SAP</td><td>Line Changed; new period in Manage Fixed Assets</td></tr><tr><td>6</td><td>Line with no changes</td><td>Warning: nothing to change</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Object Inventory (shared asset platform)",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Layer</th><th>Objects</th></tr></thead><tbody><tr><td>Tables</td><td>ZCFA_AMP_RUN, ZCFA_AMP_ITM, ZCFA_AMP_MSG</td></tr><tr><td>Interface / projection views</td><td>ZR_/ZC_CFA_AMPRUN, ZR_/ZC_CFA_AMPITEM, ZR_/ZC_CFA_AMPMSG</td></tr><tr><td>Helper views</td><td>ZI_CFA_AMP_VH (one value help, Kind = BUKRS, ANLKL, ANLN1, KOSTL, PRCTR, WERKS, STORT, FKBER), ZI_CFA_AMP_ASSETDL (asset data on a key date), ZD_CFA_AMP_RESULT (action parameter)</td></tr><tr><td>Behaviour</td><td>ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN — actions simulate, recount, recordResult</td></tr><tr><td>Checks</td><td>ZCL_CFA_AMP_CHECK (798 lines)</td></tr><tr><td>Service</td><td>ZUI_CFA_AMP, binding ZUI_CFA_AMP_O4 (OData V4 UI)</td></tr><tr><td>Front end</td><td>BSP ZCFA_AMP — ext/Api.js, ext/Fields.js, ext/Xlsx.js, ext/Messages.js, Main.controller.js</td></tr><tr><td>Launchpad</td><td>App descriptors ZCFA_AMP_UI5R, ZCFA_AMP_2…5_UI5R; IAM apps ZCFA_AMP_EXT, _CRT_EXT, _RET_EXT, _REV_EXT; catalogs ZCFA_AMP_BC_0001–0004</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Values To Change For A New Customer",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Where</th><th>Reference value</th><th>Change to</th></tr></thead><tbody><tr><td>ext/Fields.js</td><td>Default company code 2000</td><td>The customer's main company code</td></tr><tr><td>ext/Api.js</td><td>Ledger 0L, depreciation area 01</td><td>Leading ledger and book depreciation area</td></tr><tr><td>ext/Fields.js</td><td>Field catalogue and default template</td><td>Fields the customer uses</td></tr><tr><td>ZCL_CFA_AMP_CHECK</td><td>RA20 must carry revenue (reference customer policy)</td><td>The new customer's retirement policy</td></tr><tr><td>Asset class layouts</td><td>Assets under construction lock functional area</td><td>Check layouts for each class in scope</td></tr><tr><td>Namespace</td><td>Z…CFA_AMP…</td><td>Customer prefix</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Rebuild Runbook For A New Tenant",
+                "html": "<ol><li>Prerequisites: developer user, package, open transport; fixed asset scope items active; confirm API_FIXEDASSET, API_FIXEDASSETRETIREMENT and API_FIXEDASSETREVALUATION exist in the tenant.</li><li>Create tables ZCFA_AMP_RUN, _ITM, _MSG from abap/*.tabl.astabl and activate.</li><li>Create ZI_CFA_AMP_VH, ZI_CFA_AMP_ASSETDL, ZD_CFA_AMP_RESULT, then the ZR_ and ZC_ views; activate.</li><li>Create behaviour definitions ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN and ZCL_CFA_AMP_CHECK; activate together.</li><li>Create service definition ZUI_CFA_AMP and binding ZUI_CFA_AMP_O4 (OData V4 – UI); publish.</li><li>Deploy webapp/ as BSP ZCFA_AMP (Business Application Studio, or PUT to /sap/opu/odata/UI5/ABAP_REPOSITORY_SRV); bump applicationVersion on every deploy.</li><li>Create one app descriptor per tile, one IAM app per scenario that includes the app service and the SAP asset API service the scenario posts through, one catalog per scenario; add to the asset accountant role.</li><li>Run the scenario test script, then release the transport.</li></ol>"
+            }
+        ],
+        "sources": [
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
+            },
+            {
+                "label": "Implementation notes: Asset Mass Change",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-change.md"
+            },
+            {
+                "label": "Shared asset platform: architecture and rebuild runbook",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/mass-processing-of-assets.md"
+            },
+            {
+                "label": "SAP Business Accelerator Hub: API_FIXEDASSET",
+                "url": "https://api.sap.com/api/sap-s4-CE_FIXEDASSET_0001-v1/overview"
+            }
+        ],
+        "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-change.md",
+        "linkLabel": "Open implementation notes",
+        "nextStep": "Confirm the asset classes, company codes and fields in scope, then rebuild in the customer's development tenant with the runbook and run the test script."
+    },
+    {
+        "id": "customer-asset-mass-create-developer",
+        "laneKey": "developer",
+        "source": "Customer",
+        "sourceType": "Customer Accelerator",
+        "title": "Asset Mass Create",
+        "status": "Customer accelerator",
+        "pattern": "RAP Mass Processing",
+        "description": "Create many fixed assets — new main assets or sub-numbers — from one Excel file, checked before anything is created.",
+        "function": "Create many fixed assets — new main assets or sub-numbers — from one Excel file, checked before anything is created.",
+        "summary": "Upload new assets, check class, description and account assignment, then create each one through the released fixed asset API; the new asset number comes back on every line.",
+        "useCase": "Use this for project or fleet go-lives and component sub-numbers where tens to hundreds of assets are created at once by finance users.",
+        "workingExample": [
+            {
+                "html": "<p>The accountant uploads a file of new assets. Lines with a class and description create new main assets; a line with an existing main asset creates a sub-number. A line without an asset class is caught by the check, fixed in place and re-simulated.</p><p><strong>Demo recording (53 seconds)</strong></p><video controls preload=\"metadata\" playsinline poster=\"assets/working-examples/rap-apps/demo-03-asset-mass-create-step1.png\" style=\"width:100%;max-width:1512px;border:1px solid #dde2de;background:#fff\" src=\"assets/working-examples/rap-apps/demo-03-asset-mass-create.mp4\"></video><p style=\"margin-top:18px\"><strong>Step by step</strong></p><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-03-asset-mass-create-step1.png\" alt=\"Mass Create uploads\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 1: Mass Create uploads</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-03-asset-mass-create-step2.png\" alt=\"Check result: asset class is missing\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 2: Check result: asset class is missing</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-03-asset-mass-create-step3.png\" alt=\"Created lines show the new asset numbers; error lines stay editable\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 3: Created lines show the new asset numbers; error lines stay editable</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-03-asset-mass-create-step4.png\" alt=\"Fix the class and simulate again\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 4: Fix the class and simulate again</figcaption></figure>"
+            }
+        ],
+        "whenToUse": "Choose this for ongoing bulk creation by the business. One-off data migration stays in the Migration Cockpit.",
+        "implementation": [
+            "Confirm asset classes, company codes and the fields each class requires.",
+            "Rebuild the shared asset platform with the runbook (skip if already in place for another scenario).",
+            "Create the Mass Create tile, IAM app ZCFA_AMP_CRT_EXT including the app service and API_FIXEDASSET, catalog and role.",
+            "Download the template with the customer's fields and agree it with the asset team.",
+            "Run the test script: new main asset, sub-number, missing class, unknown main asset, invalid cost centre.",
+            "Release the transport."
+        ],
+        "technicalNotes": {
+            "title": "Technical Design And Escalation Notes",
+            "bullets": [
+                "Posts through API_FIXEDASSET: FixedAsset/SAP__self.CreateMasterFixedAsset when the line has no asset number, CreateFixedAsset (sub-number) when it names an existing main asset.",
+                "The response's MasterFixedAsset and FixedAsset are written back to the line as asset-subnumber.",
+                "Checks: company code, asset class exists, description given, main asset exists when given, dates, numbers, cost centre and profit centre valid on the date, plant, location, functional area, segment, WBS, supplier, country, currency.",
+                "Capitalisation date and area-01 valuation / time-based depreciation terms are sent under _Ledger (0L) when the file carries them.",
+                "Acquisition values are not posted; capitalise through the normal acquisition process."
+            ],
+            "codeTitle": "Create body (ext/Api.js)",
+            "code": "function createBody(kv) {\n  var b = { CompanyCode: kv.CompanyCode };\n  if (kv.MasterFixedAsset) { b.MasterFixedAsset = kv.MasterFixedAsset; } else { b.AssetClass = kv.AssetClass; }\n  b.AssetIsForPostCapitalization = bool(kv.AssetIsForPostCapitalization);\n  var g = pick(kv, GEN, NUMS); if (g) { b._General = g; }\n  var i = pick(kv, INV, NUMS); if (i) { b._Inventory = i; }\n  var o = pick(kv, ORG, NUMS); if (o) { b._Origin = o; }\n  var a = pick(kv, ACC, NUMS); if (a) { b._AccountAssignment = a; }\n  var v = pick(kv, VAL, NUMS), t = pick(kv, TBV, NUMS);\n  if (kv.AssetCapitalizationDate || v || t) {\n    var led = { Ledger: kv.Ledger || \"0L\" };\n    if (kv.AssetCapitalizationDate) { led.AssetCapitalizationDate = kv.AssetCapitalizationDate; }\n    if (v || t) {\n      var val = Object.assign({ AssetDepreciationArea: area(kv.AssetDepreciationArea) }, v || {});\n      if (t) { val._TimeBasedValuation = [t]; }\n      led._Valuation = [val];\n    }\n    b._Ledger = [led];\n  }\n  return b;\n}\n\n// ext/Api.js — the browser posts each checked line through SAP's released A2X API, as the logged-in user\nvar API = {\n  CHANGE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  CREATE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  RETIRE: \"/sap/opu/odata4/sap/api_fixedassetretirement/srvd_a2x/sap/fixedassetretirement/0001/\",\n  REVAL:  \"/sap/opu/odata4/sap/api_fixedassetrevaluation/srvd_a2x/sap/fixedassetrevaluation/0001/\"\n};\nfunction request(process, kv, lineNo) {\n  if (process === \"CHANGE\") {\n    return { base: API.CHANGE, path: \"FixedAsset(CompanyCode=\" + q(kv.CompanyCode) + \",MasterFixedAsset=\" +\n      q(kv.MasterFixedAsset) + \",FixedAsset=\" + q(kv.FixedAsset || \"0\") + \")/SAP__self.Change\",\n      body: changeBody(kv), ifMatch: true };\n  }\n  if (process === \"CREATE\") {\n    return { base: API.CREATE, path: \"FixedAsset/SAP__self.\" +\n      (kv.MasterFixedAsset ? \"CreateFixedAsset\" : \"CreateMasterFixedAsset\"), body: createBody(kv) };\n  }\n  var b = pick(kv, process === \"RETIRE\" ? RET : REV, NUMS) || {};\n  b.ReferenceDocumentItem = String(lineNo);\n  b.FixedAsset = b.FixedAsset || \"0\";\n  return { base: API[process], path: (process === \"RETIRE\" ? \"FixedAssetRetirement\" : \"FixedAssetRevaluation\") +\n    \"/SAP__self.Post\", body: b };\n}\n// after the call: action recordResult writes status, journal entry / asset number and SAP messages to the line\n"
+        },
+        "collapsibleSections": [
+            {
+                "title": "Test Script",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>#</th><th>Test</th><th>Expected</th></tr></thead><tbody><tr><td>1</td><td>Class and description, no asset number</td><td>New main asset created</td></tr><tr><td>2</td><td>Existing main asset</td><td>New sub-number created</td></tr><tr><td>3</td><td>Main asset that does not exist</td><td>Error before sending</td></tr><tr><td>4</td><td>No asset class</td><td>Error: asset class is missing</td></tr><tr><td>5</td><td>Cost centre not valid on the date</td><td>Error before sending</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Object Inventory (shared asset platform)",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Layer</th><th>Objects</th></tr></thead><tbody><tr><td>Tables</td><td>ZCFA_AMP_RUN, ZCFA_AMP_ITM, ZCFA_AMP_MSG</td></tr><tr><td>Interface / projection views</td><td>ZR_/ZC_CFA_AMPRUN, ZR_/ZC_CFA_AMPITEM, ZR_/ZC_CFA_AMPMSG</td></tr><tr><td>Helper views</td><td>ZI_CFA_AMP_VH (one value help, Kind = BUKRS, ANLKL, ANLN1, KOSTL, PRCTR, WERKS, STORT, FKBER), ZI_CFA_AMP_ASSETDL (asset data on a key date), ZD_CFA_AMP_RESULT (action parameter)</td></tr><tr><td>Behaviour</td><td>ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN — actions simulate, recount, recordResult</td></tr><tr><td>Checks</td><td>ZCL_CFA_AMP_CHECK (798 lines)</td></tr><tr><td>Service</td><td>ZUI_CFA_AMP, binding ZUI_CFA_AMP_O4 (OData V4 UI)</td></tr><tr><td>Front end</td><td>BSP ZCFA_AMP — ext/Api.js, ext/Fields.js, ext/Xlsx.js, ext/Messages.js, Main.controller.js</td></tr><tr><td>Launchpad</td><td>App descriptors ZCFA_AMP_UI5R, ZCFA_AMP_2…5_UI5R; IAM apps ZCFA_AMP_EXT, _CRT_EXT, _RET_EXT, _REV_EXT; catalogs ZCFA_AMP_BC_0001–0004</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Values To Change For A New Customer",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Where</th><th>Reference value</th><th>Change to</th></tr></thead><tbody><tr><td>ext/Fields.js</td><td>Default company code 2000</td><td>The customer's main company code</td></tr><tr><td>ext/Api.js</td><td>Ledger 0L, depreciation area 01</td><td>Leading ledger and book depreciation area</td></tr><tr><td>ext/Fields.js</td><td>Field catalogue and default template</td><td>Fields the customer uses</td></tr><tr><td>ZCL_CFA_AMP_CHECK</td><td>RA20 must carry revenue (reference customer policy)</td><td>The new customer's retirement policy</td></tr><tr><td>Asset class layouts</td><td>Assets under construction lock functional area</td><td>Check layouts for each class in scope</td></tr><tr><td>Namespace</td><td>Z…CFA_AMP…</td><td>Customer prefix</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Rebuild Runbook For A New Tenant",
+                "html": "<ol><li>Prerequisites: developer user, package, open transport; fixed asset scope items active; confirm API_FIXEDASSET, API_FIXEDASSETRETIREMENT and API_FIXEDASSETREVALUATION exist in the tenant.</li><li>Create tables ZCFA_AMP_RUN, _ITM, _MSG from abap/*.tabl.astabl and activate.</li><li>Create ZI_CFA_AMP_VH, ZI_CFA_AMP_ASSETDL, ZD_CFA_AMP_RESULT, then the ZR_ and ZC_ views; activate.</li><li>Create behaviour definitions ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN and ZCL_CFA_AMP_CHECK; activate together.</li><li>Create service definition ZUI_CFA_AMP and binding ZUI_CFA_AMP_O4 (OData V4 – UI); publish.</li><li>Deploy webapp/ as BSP ZCFA_AMP (Business Application Studio, or PUT to /sap/opu/odata/UI5/ABAP_REPOSITORY_SRV); bump applicationVersion on every deploy.</li><li>Create one app descriptor per tile, one IAM app per scenario that includes the app service and the SAP asset API service the scenario posts through, one catalog per scenario; add to the asset accountant role.</li><li>Run the scenario test script, then release the transport.</li></ol>"
+            }
+        ],
+        "sources": [
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
+            },
+            {
+                "label": "Implementation notes: Asset Mass Create",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-create.md"
+            },
+            {
+                "label": "Shared asset platform: architecture and rebuild runbook",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/mass-processing-of-assets.md"
+            },
+            {
+                "label": "SAP Business Accelerator Hub: API_FIXEDASSET",
+                "url": "https://api.sap.com/api/sap-s4-CE_FIXEDASSET_0001-v1/overview"
+            }
+        ],
+        "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-create.md",
+        "linkLabel": "Open implementation notes",
+        "nextStep": "Confirm the asset classes, company codes and fields in scope, then rebuild in the customer's development tenant with the runbook and run the test script."
+    },
+    {
+        "id": "customer-asset-mass-retirement-developer",
+        "laneKey": "developer",
+        "source": "Customer",
+        "sourceType": "Customer Accelerator",
+        "title": "Asset Mass Retirement",
+        "status": "Customer accelerator",
+        "pattern": "RAP Mass Processing",
+        "description": "Post many asset retirements — with or without revenue, complete or partial — from one Excel file, with the journal entry on every line.",
+        "function": "Post many asset retirements — with or without revenue, complete or partial — from one Excel file, with the journal entry on every line.",
+        "summary": "Upload the disposal list, check each asset and retirement rule, then post every retirement through the released retirement API; failures stay in the app for finance to fix and re-post.",
+        "useCase": "Use this for auctions, fleet replacements and stocktake write-offs where many assets retire on one date.",
+        "workingExample": [
+            {
+                "html": "<p>The accountant uploads a disposal file. One line posts, one fails in SAP because the account is blocked for posting, one is caught by the check before posting. SAP's message is shown on the line; the accountant fixes the line and posts again.</p><p><strong>Demo recording (35 seconds)</strong></p><video controls preload=\"metadata\" playsinline poster=\"assets/working-examples/rap-apps/demo-04-asset-mass-retirement-step1.png\" style=\"width:100%;max-width:1512px;border:1px solid #dde2de;background:#fff\" src=\"assets/working-examples/rap-apps/demo-04-asset-mass-retirement.mp4\"></video><p style=\"margin-top:18px\"><strong>Step by step</strong></p><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-04-asset-mass-retirement-step1.png\" alt=\"Mass Retirement uploads\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 1: Mass Retirement uploads</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-04-asset-mass-retirement-step2.png\" alt=\"Lines posted, failed in SAP and held by the check\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 2: Lines posted, failed in SAP and held by the check</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-04-asset-mass-retirement-step3.png\" alt=\"SAP's message for the failed line\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 3: SAP's message for the failed line</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-04-asset-mass-retirement-step4.png\" alt=\"Fix the line in place before posting again\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 4: Fix the line in place before posting again</figcaption></figure>"
+            }
+        ],
+        "whenToUse": "Choose this when finance must see, correct and re-post failed retirements themselves instead of reading a CSV / SFTP / CPI monitor.",
+        "implementation": [
+            "Confirm retirement transaction types (RA20 with revenue, RA21 without) and the customer's revenue policy.",
+            "Rebuild the shared asset platform with the runbook (skip if already in place).",
+            "Adjust the RA20 revenue rule in ZCL_CFA_AMP_CHECK to the customer's policy.",
+            "Create the Mass Retirement tile, IAM app ZCFA_AMP_RET_EXT including the app service and API_FIXEDASSETRETIREMENT, catalog and role.",
+            "Run the test script: RA21 complete, RA20 with revenue, RA20 without revenue, duplicate asset, retired asset, partial 50%.",
+            "Release the transport."
+        ],
+        "technicalNotes": {
+            "title": "Technical Design And Escalation Notes",
+            "bullets": [
+                "Posts through API_FIXEDASSETRETIREMENT action FixedAssetRetirement/SAP__self.Post, one call per line, as the logged-in user.",
+                "Journal entry number is read from SAP's success message (AA/374, FAA_POST/092) and stored on the line.",
+                "Checks: asset exists, capitalised, not retired, not repeated in the file; posting date given; document and value dates default; value date not before capitalisation.",
+                "Transaction type must be RA20 or RA21; give only one of amount, percentage or quantity; percentage above 0 and at most 100; type 1 (complete) takes none.",
+                "RA20 needs a positive revenue amount (currency and revenue type default from the company code); RA21 must not carry revenue — reference-customer rule to review.",
+                "Out of scope: inter-company transfers and retirement by transfer."
+            ],
+            "codeTitle": "Retirement call (ext/Api.js)",
+            "code": "var RET = [\"BusinessTransactionType\", \"CompanyCode\", \"MasterFixedAsset\", \"FixedAsset\", \"DocumentDate\", \"PostingDate\",\n  \"AssetValueDate\", \"FxdAstRetirementRevenueType\", \"AstRevenueAmountInTransCrcy\", \"FxdAstRtrmtRevnTransCrcy\",\n  \"FxdAstRtrmtRevnCurrencyRole\", \"FxdAstRevnDetnDeprArea\", \"FixedAssetRetirementType\", \"AstRtrmtAmtInTransCrcy\",\n  \"FxdAstRetirementTransCrcy\", \"FxdAstRetirementRatioInPercent\", \"FixedAssetYearOfAcqnCode\", \"DocumentReferenceID\",\n  \"AccountingDocumentHeaderText\", \"FxdAstRtrmtQuantityInBaseUnit\", \"BaseUnitSAPCode\", \"AccountingDocumentType\",\n  \"TradingPartner\", \"AssignmentReference\", \"DocumentItemText\"];\n\n// ext/Api.js — the browser posts each checked line through SAP's released A2X API, as the logged-in user\nvar API = {\n  CHANGE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  CREATE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  RETIRE: \"/sap/opu/odata4/sap/api_fixedassetretirement/srvd_a2x/sap/fixedassetretirement/0001/\",\n  REVAL:  \"/sap/opu/odata4/sap/api_fixedassetrevaluation/srvd_a2x/sap/fixedassetrevaluation/0001/\"\n};\nfunction request(process, kv, lineNo) {\n  if (process === \"CHANGE\") {\n    return { base: API.CHANGE, path: \"FixedAsset(CompanyCode=\" + q(kv.CompanyCode) + \",MasterFixedAsset=\" +\n      q(kv.MasterFixedAsset) + \",FixedAsset=\" + q(kv.FixedAsset || \"0\") + \")/SAP__self.Change\",\n      body: changeBody(kv), ifMatch: true };\n  }\n  if (process === \"CREATE\") {\n    return { base: API.CREATE, path: \"FixedAsset/SAP__self.\" +\n      (kv.MasterFixedAsset ? \"CreateFixedAsset\" : \"CreateMasterFixedAsset\"), body: createBody(kv) };\n  }\n  var b = pick(kv, process === \"RETIRE\" ? RET : REV, NUMS) || {};\n  b.ReferenceDocumentItem = String(lineNo);\n  b.FixedAsset = b.FixedAsset || \"0\";\n  return { base: API[process], path: (process === \"RETIRE\" ? \"FixedAssetRetirement\" : \"FixedAssetRevaluation\") +\n    \"/SAP__self.Post\", body: b };\n}\n// after the call: action recordResult writes status, journal entry / asset number and SAP messages to the line\n"
+        },
+        "collapsibleSections": [
+            {
+                "title": "Test Script",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>#</th><th>Test</th><th>Expected</th></tr></thead><tbody><tr><td>1</td><td>RA21, type 1, capitalised asset</td><td>Posted; journal entry on the line</td></tr><tr><td>2</td><td>RA20 with revenue</td><td>Posted with revenue</td></tr><tr><td>3</td><td>RA20 without revenue</td><td>Error before posting</td></tr><tr><td>4</td><td>Same asset twice</td><td>Second line refused</td></tr><tr><td>5</td><td>Already retired asset</td><td>Error before posting</td></tr><tr><td>6</td><td>Partial 50%</td><td>Posted; 50% remains</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Object Inventory (shared asset platform)",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Layer</th><th>Objects</th></tr></thead><tbody><tr><td>Tables</td><td>ZCFA_AMP_RUN, ZCFA_AMP_ITM, ZCFA_AMP_MSG</td></tr><tr><td>Interface / projection views</td><td>ZR_/ZC_CFA_AMPRUN, ZR_/ZC_CFA_AMPITEM, ZR_/ZC_CFA_AMPMSG</td></tr><tr><td>Helper views</td><td>ZI_CFA_AMP_VH (one value help, Kind = BUKRS, ANLKL, ANLN1, KOSTL, PRCTR, WERKS, STORT, FKBER), ZI_CFA_AMP_ASSETDL (asset data on a key date), ZD_CFA_AMP_RESULT (action parameter)</td></tr><tr><td>Behaviour</td><td>ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN — actions simulate, recount, recordResult</td></tr><tr><td>Checks</td><td>ZCL_CFA_AMP_CHECK (798 lines)</td></tr><tr><td>Service</td><td>ZUI_CFA_AMP, binding ZUI_CFA_AMP_O4 (OData V4 UI)</td></tr><tr><td>Front end</td><td>BSP ZCFA_AMP — ext/Api.js, ext/Fields.js, ext/Xlsx.js, ext/Messages.js, Main.controller.js</td></tr><tr><td>Launchpad</td><td>App descriptors ZCFA_AMP_UI5R, ZCFA_AMP_2…5_UI5R; IAM apps ZCFA_AMP_EXT, _CRT_EXT, _RET_EXT, _REV_EXT; catalogs ZCFA_AMP_BC_0001–0004</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Values To Change For A New Customer",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Where</th><th>Reference value</th><th>Change to</th></tr></thead><tbody><tr><td>ext/Fields.js</td><td>Default company code 2000</td><td>The customer's main company code</td></tr><tr><td>ext/Api.js</td><td>Ledger 0L, depreciation area 01</td><td>Leading ledger and book depreciation area</td></tr><tr><td>ext/Fields.js</td><td>Field catalogue and default template</td><td>Fields the customer uses</td></tr><tr><td>ZCL_CFA_AMP_CHECK</td><td>RA20 must carry revenue (reference customer policy)</td><td>The new customer's retirement policy</td></tr><tr><td>Asset class layouts</td><td>Assets under construction lock functional area</td><td>Check layouts for each class in scope</td></tr><tr><td>Namespace</td><td>Z…CFA_AMP…</td><td>Customer prefix</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Rebuild Runbook For A New Tenant",
+                "html": "<ol><li>Prerequisites: developer user, package, open transport; fixed asset scope items active; confirm API_FIXEDASSET, API_FIXEDASSETRETIREMENT and API_FIXEDASSETREVALUATION exist in the tenant.</li><li>Create tables ZCFA_AMP_RUN, _ITM, _MSG from abap/*.tabl.astabl and activate.</li><li>Create ZI_CFA_AMP_VH, ZI_CFA_AMP_ASSETDL, ZD_CFA_AMP_RESULT, then the ZR_ and ZC_ views; activate.</li><li>Create behaviour definitions ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN and ZCL_CFA_AMP_CHECK; activate together.</li><li>Create service definition ZUI_CFA_AMP and binding ZUI_CFA_AMP_O4 (OData V4 – UI); publish.</li><li>Deploy webapp/ as BSP ZCFA_AMP (Business Application Studio, or PUT to /sap/opu/odata/UI5/ABAP_REPOSITORY_SRV); bump applicationVersion on every deploy.</li><li>Create one app descriptor per tile, one IAM app per scenario that includes the app service and the SAP asset API service the scenario posts through, one catalog per scenario; add to the asset accountant role.</li><li>Run the scenario test script, then release the transport.</li></ol>"
+            }
+        ],
+        "sources": [
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
+            },
+            {
+                "label": "Implementation notes: Asset Mass Retirement",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-retirement.md"
+            },
+            {
+                "label": "Shared asset platform: architecture and rebuild runbook",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/mass-processing-of-assets.md"
+            },
+            {
+                "label": "SAP Business Accelerator Hub: API_FIXEDASSETRETIREMENT",
+                "url": "https://api.sap.com/api/CE_FIXEDASSETRETIREMENT_0001/overview"
+            }
+        ],
+        "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-retirement.md",
+        "linkLabel": "Open implementation notes",
+        "nextStep": "Confirm the asset classes, company codes and fields in scope, then rebuild in the customer's development tenant with the runbook and run the test script."
+    },
+    {
+        "id": "customer-asset-mass-revaluation-developer",
+        "laneKey": "developer",
+        "source": "Customer",
+        "sourceType": "Customer Accelerator",
+        "title": "Asset Mass Revaluation",
+        "status": "Customer accelerator",
+        "pattern": "RAP Mass Processing",
+        "description": "Post a valuer's revaluation for many assets from one Excel file — cost and depreciation, up or down — with the journal entry on every line.",
+        "function": "Post a valuer's revaluation for many assets from one Excel file — cost and depreciation, up or down — with the journal entry on every line.",
+        "summary": "Upload the revaluation file, check each asset and amount, then post every revaluation through the released revaluation API on the same date.",
+        "useCase": "Use this for periodic fair-value revaluations of land, buildings and infrastructure, or index adjustments across an asset class.",
+        "workingExample": [
+            {
+                "html": "<p>The accountant uploads a revaluation file. Two lines post with journal entries. A second file shows what the check catches before posting: the same asset twice, a negative amount, and the year-of-acquisition rule.</p><p><strong>Demo recording (40 seconds)</strong></p><video controls preload=\"metadata\" playsinline poster=\"assets/working-examples/rap-apps/demo-05-asset-mass-revaluation-step1.png\" style=\"width:100%;max-width:1512px;border:1px solid #dde2de;background:#fff\" src=\"assets/working-examples/rap-apps/demo-05-asset-mass-revaluation.mp4\"></video><p style=\"margin-top:18px\"><strong>Step by step</strong></p><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-05-asset-mass-revaluation-step1.png\" alt=\"Mass Revaluation uploads\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 1: Mass Revaluation uploads</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-05-asset-mass-revaluation-step2.png\" alt=\"Posted lines with journal entries\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 2: Posted lines with journal entries</figcaption></figure><figure style=\"margin:0 0 18px\"><img src=\"assets/working-examples/rap-apps/demo-05-asset-mass-revaluation-step4.png\" alt=\"Check messages before posting: duplicate asset, negative amount, year of acquisition\" loading=\"lazy\" style=\"width:100%;height:auto;border:1px solid #dde2de\"><figcaption style=\"font-size:.9em;color:#5d6762;margin-top:4px\">Step 3: Check messages before posting: duplicate asset, negative amount, year of acquisition</figcaption></figure>"
+            }
+        ],
+        "whenToUse": "Choose this when a valuer's report must post on one date with a full audit trail and the finance team must fix and re-post failures themselves.",
+        "implementation": [
+            "Confirm the depreciation area and transaction types configured for revaluation in the tenant.",
+            "Rebuild the shared asset platform with the runbook (skip if already in place).",
+            "Create the Mass Revaluation tile, IAM app ZCFA_AMP_REV_EXT including the app service and API_FIXEDASSETREVALUATION, catalog and role.",
+            "Agree the template with the valuer's report layout (acquisition amount, current-year and prior-year depreciation).",
+            "Run the test script: S and H lines, prior-year depreciation without year code 2, invalid debit/credit, line with no amounts.",
+            "Release the transport."
+        ],
+        "technicalNotes": {
+            "title": "Technical Design And Escalation Notes",
+            "bullets": [
+                "Posts through API_FIXEDASSETREVALUATION action FixedAssetRevaluation/SAP__self.Post, one call per line, as the logged-in user.",
+                "Debit/credit S (cost up) or H (cost down); acquisition amount, current-year and prior-year depreciation amounts per line.",
+                "Checks: asset exists, capitalised, not retired, not repeated; posting date given; value date not before capitalisation; at least one amount; prior-year depreciation needs year-of-acquisition code 2.",
+                "Journal entry number is read from SAP's success message and stored on the line with SAP's messages.",
+                "Revaluation must be configured for the depreciation area and transaction type; SAP's message appears on the line otherwise."
+            ],
+            "codeTitle": "Revaluation call (ext/Api.js)",
+            "code": "var REV = [\"BusinessTransactionType\", \"CompanyCode\", \"MasterFixedAsset\", \"FixedAsset\", \"DocumentDate\", \"PostingDate\",\n  \"AssetValueDate\", \"DebitCreditCode\", \"FixedAssetYearOfAcqnCode\", \"DocumentReferenceID\", \"AccountingDocumentHeaderText\",\n  \"FxdAstRevalAcqnAmtInFC\", \"FxdAstRevalCYrDeprAmtInFC\", \"FxdAstRevalPrYrDeprAmtInFC\", \"FxdAstRevalFuncnlCrcy\",\n  \"AccountingDocumentType\", \"AssignmentReference\", \"DocumentItemText\"];\n\n// ext/Api.js — the browser posts each checked line through SAP's released A2X API, as the logged-in user\nvar API = {\n  CHANGE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  CREATE: \"/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/\",\n  RETIRE: \"/sap/opu/odata4/sap/api_fixedassetretirement/srvd_a2x/sap/fixedassetretirement/0001/\",\n  REVAL:  \"/sap/opu/odata4/sap/api_fixedassetrevaluation/srvd_a2x/sap/fixedassetrevaluation/0001/\"\n};\nfunction request(process, kv, lineNo) {\n  if (process === \"CHANGE\") {\n    return { base: API.CHANGE, path: \"FixedAsset(CompanyCode=\" + q(kv.CompanyCode) + \",MasterFixedAsset=\" +\n      q(kv.MasterFixedAsset) + \",FixedAsset=\" + q(kv.FixedAsset || \"0\") + \")/SAP__self.Change\",\n      body: changeBody(kv), ifMatch: true };\n  }\n  if (process === \"CREATE\") {\n    return { base: API.CREATE, path: \"FixedAsset/SAP__self.\" +\n      (kv.MasterFixedAsset ? \"CreateFixedAsset\" : \"CreateMasterFixedAsset\"), body: createBody(kv) };\n  }\n  var b = pick(kv, process === \"RETIRE\" ? RET : REV, NUMS) || {};\n  b.ReferenceDocumentItem = String(lineNo);\n  b.FixedAsset = b.FixedAsset || \"0\";\n  return { base: API[process], path: (process === \"RETIRE\" ? \"FixedAssetRetirement\" : \"FixedAssetRevaluation\") +\n    \"/SAP__self.Post\", body: b };\n}\n// after the call: action recordResult writes status, journal entry / asset number and SAP messages to the line\n"
+        },
+        "collapsibleSections": [
+            {
+                "title": "Test Script",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>#</th><th>Test</th><th>Expected</th></tr></thead><tbody><tr><td>1</td><td>S, acquisition amount only</td><td>Posted; journal entry on the line</td></tr><tr><td>2</td><td>H with current-year depreciation</td><td>Posted</td></tr><tr><td>3</td><td>Prior-year depreciation without year code 2</td><td>Error before posting</td></tr><tr><td>4</td><td>Debit/credit X</td><td>Error before posting</td></tr><tr><td>5</td><td>No amounts</td><td>Error before posting</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Object Inventory (shared asset platform)",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Layer</th><th>Objects</th></tr></thead><tbody><tr><td>Tables</td><td>ZCFA_AMP_RUN, ZCFA_AMP_ITM, ZCFA_AMP_MSG</td></tr><tr><td>Interface / projection views</td><td>ZR_/ZC_CFA_AMPRUN, ZR_/ZC_CFA_AMPITEM, ZR_/ZC_CFA_AMPMSG</td></tr><tr><td>Helper views</td><td>ZI_CFA_AMP_VH (one value help, Kind = BUKRS, ANLKL, ANLN1, KOSTL, PRCTR, WERKS, STORT, FKBER), ZI_CFA_AMP_ASSETDL (asset data on a key date), ZD_CFA_AMP_RESULT (action parameter)</td></tr><tr><td>Behaviour</td><td>ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN — actions simulate, recount, recordResult</td></tr><tr><td>Checks</td><td>ZCL_CFA_AMP_CHECK (798 lines)</td></tr><tr><td>Service</td><td>ZUI_CFA_AMP, binding ZUI_CFA_AMP_O4 (OData V4 UI)</td></tr><tr><td>Front end</td><td>BSP ZCFA_AMP — ext/Api.js, ext/Fields.js, ext/Xlsx.js, ext/Messages.js, Main.controller.js</td></tr><tr><td>Launchpad</td><td>App descriptors ZCFA_AMP_UI5R, ZCFA_AMP_2…5_UI5R; IAM apps ZCFA_AMP_EXT, _CRT_EXT, _RET_EXT, _REV_EXT; catalogs ZCFA_AMP_BC_0001–0004</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Values To Change For A New Customer",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Where</th><th>Reference value</th><th>Change to</th></tr></thead><tbody><tr><td>ext/Fields.js</td><td>Default company code 2000</td><td>The customer's main company code</td></tr><tr><td>ext/Api.js</td><td>Ledger 0L, depreciation area 01</td><td>Leading ledger and book depreciation area</td></tr><tr><td>ext/Fields.js</td><td>Field catalogue and default template</td><td>Fields the customer uses</td></tr><tr><td>ZCL_CFA_AMP_CHECK</td><td>RA20 must carry revenue (reference customer policy)</td><td>The new customer's retirement policy</td></tr><tr><td>Asset class layouts</td><td>Assets under construction lock functional area</td><td>Check layouts for each class in scope</td></tr><tr><td>Namespace</td><td>Z…CFA_AMP…</td><td>Customer prefix</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Rebuild Runbook For A New Tenant",
+                "html": "<ol><li>Prerequisites: developer user, package, open transport; fixed asset scope items active; confirm API_FIXEDASSET, API_FIXEDASSETRETIREMENT and API_FIXEDASSETREVALUATION exist in the tenant.</li><li>Create tables ZCFA_AMP_RUN, _ITM, _MSG from abap/*.tabl.astabl and activate.</li><li>Create ZI_CFA_AMP_VH, ZI_CFA_AMP_ASSETDL, ZD_CFA_AMP_RESULT, then the ZR_ and ZC_ views; activate.</li><li>Create behaviour definitions ZR_/ZC_CFA_AMPRUN, class ZBP_R_CFA_AMPRUN and ZCL_CFA_AMP_CHECK; activate together.</li><li>Create service definition ZUI_CFA_AMP and binding ZUI_CFA_AMP_O4 (OData V4 – UI); publish.</li><li>Deploy webapp/ as BSP ZCFA_AMP (Business Application Studio, or PUT to /sap/opu/odata/UI5/ABAP_REPOSITORY_SRV); bump applicationVersion on every deploy.</li><li>Create one app descriptor per tile, one IAM app per scenario that includes the app service and the SAP asset API service the scenario posts through, one catalog per scenario; add to the asset accountant role.</li><li>Run the scenario test script, then release the transport.</li></ol>"
+            }
+        ],
+        "sources": [
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
+            },
+            {
+                "label": "Implementation notes: Asset Mass Revaluation",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-revaluation.md"
+            },
+            {
+                "label": "Shared asset platform: architecture and rebuild runbook",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/mass-processing-of-assets.md"
+            },
+            {
+                "label": "SAP Business Accelerator Hub: API_FIXEDASSETREVALUATION",
+                "url": "https://api.sap.com/products/SAPS4HANACloud/apis/all"
+            }
+        ],
+        "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-revaluation.md",
+        "linkLabel": "Open implementation notes",
+        "nextStep": "Confirm the asset classes, company codes and fields in scope, then rebuild in the customer's development tenant with the runbook and run the test script."
     }
 ];
 

@@ -1,0 +1,22 @@
+@EndUserText.label : 'IH&S STO upload - PG map (draft)'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zcfa_stoupl_pgmd {
+
+  key mandt           : abap.clnt not null;
+  key mapuuid         : sysuuid_x16 not null;
+  plant               : abap.char(4);
+  purchasinggroup     : abap.char(3);
+  isdefault           : abap_boolean;
+  plantname           : abap.char(60);
+  purchasinggroupname : abap.char(60);
+  createdby           : abp_creation_user;
+  createdat           : abp_creation_tstmpl;
+  lastchangedby       : abp_lastchange_user;
+  lastchangedat       : abp_lastchange_tstmpl;
+  locallastchangedat  : abp_locinst_lastchange_tstmpl;
+  "%admin"            : include sych_bdl_draft_admin_inc;
+
+}

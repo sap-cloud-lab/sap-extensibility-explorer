@@ -1,0 +1,33 @@
+@EndUserText.label : 'IH&S STO upload - run (draft)'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zcfa_stoupl_rund {
+
+  key mandt          : abap.clnt not null;
+  key runuuid        : sysuuid_x16 not null;
+  runid              : abap.numc(10);
+  filename           : abap.char(255);
+  mimetype           : abap.char(128);
+  attachment         : abap.rawstring(0);
+  status             : abap.char(1);
+  statuscriticality  : abap.int1;
+  statusname         : abap.char(20);
+  jobmode            : abap.char(1);
+  totallines         : abap.int4;
+  oklines            : abap.int4;
+  warninglines       : abap.int4;
+  errorlines         : abap.int4;
+  postedlines        : abap.int4;
+  stocount           : abap.int4;
+  statustext         : abap.char(255);
+  processedat        : abap.utclong;
+  createdby          : abp_creation_user;
+  createdat          : abp_creation_tstmpl;
+  lastchangedby      : abp_lastchange_user;
+  lastchangedat      : abp_lastchange_tstmpl;
+  locallastchangedat : abp_locinst_lastchange_tstmpl;
+  "%admin"           : include sych_bdl_draft_admin_inc;
+
+}

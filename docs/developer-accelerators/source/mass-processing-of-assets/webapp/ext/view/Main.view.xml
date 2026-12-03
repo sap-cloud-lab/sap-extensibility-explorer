@@ -1,0 +1,287 @@
+<mvc:View controllerName="cfa.asset.mass.ext.controller.Main"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:l="sap.ui.layout"
+  xmlns:u="sap.ui.unified" xmlns:t="sap.ui.table" height="100%">
+  <NavContainer id="nav" height="100%" defaultTransitionName="slide">
+
+    <!-- ============================================================ START: four KPI tiles -->
+    <Page id="pHub" showHeader="false" class="cfaAmp" enableScrolling="false">
+      <content>
+        <VBox class="cfaAmpWrap" height="100%" fitContainer="true">
+          <HBox alignItems="Center" justifyContent="SpaceBetween" class="cfaAmpHead">
+            <Title text="Mass Processing of Assets" level="H1" titleStyle="H3"/>
+            <Button icon="sap-icon://refresh" type="Transparent" tooltip="Refresh" press=".loadHub"/>
+          </HBox>
+          <l:Grid defaultSpan="XL3 L3 M6 S12" hSpacing="1" vSpacing="1" class="cfaAmpTiles" width="100%" content="{ui>/hub/tiles}">
+            <GenericTile header="{ui>title}" subheader="{ui>sub}" press=".onTile" width="100%" class="cfaKpi">
+              <TileContent footer="{ui>footer}">
+                <NumericContent value="{ui>waiting}" valueColor="{ui>color}" scale="{ui>unit}" withMargin="false" nullifyValue="false" animateTextChange="false"/>
+              </TileContent>
+            </GenericTile>
+          </l:Grid>
+          <ScrollContainer vertical="true" horizontal="false" width="100%" height="100%" class="cfaHubList sapUiSmallMarginTop">
+          <layoutData><FlexItemData growFactor="1" baseSize="0"/></layoutData>
+          <Table items="{ui>/hub/recent}" width="100%" sticky="HeaderToolbar,ColumnHeaders" growing="false" noDataText="No uploads yet">
+            <headerToolbar><OverflowToolbar><Title text="Uploads, All Scenarios ({= ${ui>/hub/recent}.length})"/></OverflowToolbar></headerToolbar>
+            <columns>
+              <Column width="14rem"><Text text="Temporary ID"/></Column>
+              <Column><Text text="File"/></Column>
+              <Column width="11rem"><Text text="Scenario"/></Column>
+              <Column width="10rem"><Text text="Status"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Lines"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Ready"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Errors"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Posted"/></Column>
+              <Column width="10rem"><Text text="Uploaded By"/></Column>
+              <Column width="10rem"><Text text="Uploaded At"/></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onHubRun">
+                <cells>
+                  <Text text="{ui>RunId}"/>
+                  <Text text="{ui>FileName}" wrapping="false"/>
+                  <Text text="{ui>scenario}"/>
+                  <ObjectStatus text="{ui>StatusName}" state="{= ${ui>StatusCriticality} === 3 ? 'Success' : ${ui>StatusCriticality} === 2 ? 'Warning' : ${ui>StatusCriticality} === 1 ? 'Error' : 'None'}"/>
+                  <Text text="{ui>TotalLines}"/>
+                  <Text text="{= ${ui>OkLines} + ${ui>WarningLines}}"/>
+                  <ObjectStatus text="{= ${ui>ErrorLines} + ${ui>FailedLines}}" state="{= (${ui>ErrorLines} + ${ui>FailedLines}) > 0 ? 'Error' : 'None'}"
+                    active="{= (${ui>ErrorLines} + ${ui>FailedLines}) > 0}" press=".onRunErrors" tooltip="Click to see the errors"/>
+                  <Text text="{ui>PostedLines}"/>
+                  <Text text="{ui>CreatedBy}"/>
+                  <Text text="{path: 'ui>CreatedAt', formatter: '.fmtTs'}"/>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+          </ScrollContainer>
+        </VBox>
+      </content>
+    </Page>
+
+    <!-- ============================================================ SCENARIO: upload on top, uploads below -->
+    <Page id="pMain" title="{ui>/title}" showNavButton="true" navButtonPress=".onToHub" class="cfaAmp cfaAmpMain" showFooter="true">
+      <content>
+        <HBox class="cfaJeTop" justifyContent="Center" alignItems="Center" width="100%">
+          <u:FileUploader id="file" name="file" width="22rem" placeholder="Choose a template-based file to upload." icon="sap-icon://browse-folder"
+            iconOnly="true" buttonOnly="false" fileType="xlsx" change=".onFile" typeMissmatch=".onFileType" sameFilenameAllowed="true" class="cfaJeFile"/>
+          <HBox alignItems="Center" class="cfaJeLinks">
+            <Link text="Download Template" press=".onDownloadEmpty"/>
+            <Text text="|" class="cfaJeSep"/>
+            <Link text="Download Asset Data" press=".onGoDownload"/>
+          </HBox>
+        </HBox>
+        <VBox class="cfaJeBody">
+          <VBox class="cfaJeBox" width="100%">
+          <Table id="runs" items="{ui>/runs}" mode="MultiSelect" width="100%" sticky="ColumnHeaders,HeaderToolbar" growing="true" growingThreshold="50"
+            noDataText="To start, upload a file or select a date range.">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="Uploads ({= ${ui>/runs}.length})"/>
+                <Label text="Upload Date Range" design="Bold" class="sapUiSmallMarginBegin"/>
+                <DateRangeSelection width="14rem" displayFormat="dd/MM/yyyy" placeholder="e.g. 01/12/2026-31/12/2026" change=".onRunDate"/>
+                <ToolbarSpacer/>
+                <SearchField width="14rem" placeholder="Search" liveChange=".onRunSearch"/>
+                <Button icon="sap-icon://refresh" type="Transparent" tooltip="Refresh" press=".loadRuns"/>
+                <Button icon="sap-icon://delete" type="Transparent" tooltip="Delete ticked uploads" press=".onDeleteRuns"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+              <Column width="14rem"><Text text="Temporary ID"/></Column>
+              <Column><Text text="File"/></Column>
+              <Column width="10rem"><Text text="Status"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Lines"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Ready"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Errors"/></Column>
+              <Column width="5rem" hAlign="End"><Text text="Posted"/></Column>
+              <Column width="10rem"><Text text="Uploaded By"/></Column>
+              <Column width="11rem"><Text text="Uploaded At"/></Column>
+            </columns>
+            <items>
+              <ColumnListItem type="Navigation" press=".onRunPress">
+                <cells>
+                  <Text text="{ui>RunId}"/>
+                  <Text text="{ui>FileName}" wrapping="false"/>
+                  <ObjectStatus text="{ui>StatusName}" state="{= ${ui>StatusCriticality} === 3 ? 'Success' : ${ui>StatusCriticality} === 2 ? 'Warning' : ${ui>StatusCriticality} === 1 ? 'Error' : 'None'}"/>
+                  <Text text="{ui>TotalLines}"/>
+                  <Text text="{= ${ui>OkLines} + ${ui>WarningLines}}"/>
+                  <ObjectStatus text="{= ${ui>ErrorLines} + ${ui>FailedLines}}" state="{= (${ui>ErrorLines} + ${ui>FailedLines}) > 0 ? 'Error' : 'None'}"
+                    active="{= (${ui>ErrorLines} + ${ui>FailedLines}) > 0}" press=".onRunErrors" tooltip="Click to see the errors"/>
+                  <Text text="{ui>PostedLines}"/>
+                  <Text text="{ui>CreatedBy}"/>
+                  <Text text="{path: 'ui>CreatedAt', formatter: '.fmtTs'}"/>
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+          </VBox>
+        </VBox>
+      </content>
+      <footer>
+        <OverflowToolbar>
+          <ToolbarSpacer/>
+          <Button text="Simulate" press=".onSimulateRuns"/>
+          <Button text="{ui>/postText}" type="Emphasized" press=".onPostRuns"/>
+          <Button text="Show Log" type="Transparent" press=".onShowLog"/>
+        </OverflowToolbar>
+      </footer>
+    </Page>
+
+    <!-- ============================================================ DOWNLOAD (navigation target) -->
+    <Page id="pDownload" title="Download Asset Data · {ui>/title}" showNavButton="true" navButtonPress=".onToScenario" class="cfaAmp">
+      <content>
+        <VBox class="cfaAmpWrap">
+          <MessageStrip type="Information" showIcon="true"
+            text="Select the assets and the fields to change. The file comes back with today's values; change only the cells you need and upload it on the main screen. When you change a time-dependent field (cost centre, functional area, plant, location…), its Valid From is mandatory - it is pre-filled with the date below. No back-dating."/>
+          <Panel headerText="{= ${ui>/process} === 'CREATE' ? 'Start From Existing Assets (Optional)' : 'Select the Assets'}" expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop cfaAmpPanel">
+            <l:Grid defaultSpan="XL2 L3 M4 S12" vSpacing="0.5" width="100%">
+              <VBox><Label text="Company Code" required="true"/>
+                <Input value="{ui>/f/cc}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="BUKRS|cc|1"/></customData></Input></VBox>
+              <VBox><Label text="Asset Class(es)"/>
+                <Input value="{ui>/f/cls}" placeholder="e.g. Z005, Z007" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="ANLKL|cls|n"/></customData></Input></VBox>
+              <VBox><Label text="Asset From"/>
+                <Input value="{ui>/f/afrom}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="ANLN1|afrom|1"/></customData></Input></VBox>
+              <VBox><Label text="Asset To"/>
+                <Input value="{ui>/f/ato}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="ANLN1|ato|1"/></customData></Input></VBox>
+              <VBox><Label text="Asset Numbers (List)"/>
+                <Input value="{ui>/f/alist}" placeholder="paste: 20000279, 20000304" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="ANLN1|alist|n"/></customData></Input></VBox>
+              <VBox><Label text="Cost Center(s)"/>
+                <Input value="{ui>/f/kostl}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="KOSTL|kostl|n"/></customData></Input></VBox>
+              <VBox><Label text="Profit Center(s)"/>
+                <Input value="{ui>/f/prctr}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="PRCTR|prctr|n"/></customData></Input></VBox>
+              <VBox><Label text="Plant(s)"/>
+                <Input value="{ui>/f/werks}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="WERKS|werks|n"/></customData></Input></VBox>
+              <VBox><Label text="Location(s)"/>
+                <Input value="{ui>/f/loc}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="STORT|loc|n"/></customData></Input></VBox>
+              <VBox><Label text="Functional Area(s)"/>
+                <Input value="{ui>/f/fkber}" width="100%" showValueHelp="true" valueHelpRequest=".onVH" submit=".onGo">
+                  <customData><core:CustomData key="vh" value="FKBER|fkber|n"/></customData></Input></VBox>
+              <VBox><Label text="Capitalised From - To"/><DateRangeSelection dateValue="{ui>/f/capFrom}" secondDateValue="{ui>/f/capTo}" displayFormat="dd/MM/yyyy" width="100%"/></VBox>
+              <VBox><Label text="Values As At (Key Date)"/><DatePicker dateValue="{ui>/f/keyDate}" displayFormat="dd/MM/yyyy" width="100%"/></VBox>
+              <VBox visible="{= ${ui>/process} === 'CHANGE'}"><Label text="Valid From for the New Values" required="true"/>
+                <DatePicker dateValue="{ui>/f/validFrom}" displayFormat="dd/MM/yyyy" width="100%" minDate="{ui>/today}"/></VBox>
+              <VBox><Label text=" "/><CheckBox text="Include retired assets" selected="{ui>/f/retired}"/></VBox>
+              <VBox visible="{= ${ui>/process} === 'CHANGE'}"><Label text=" "/>
+                <CheckBox text="Only assets whose functional area differs from their cost centre" selected="{ui>/f/mismatch}" select=".onMismatch"/>
+                <layoutData><l:GridData span="XL4 L6 M8 S12"/></layoutData></VBox>
+              <VBox alignItems="End"><Label text=" "/>
+                <Button text="Go" type="Emphasized" press=".onGo" width="7rem"/>
+                <layoutData><l:GridData span="XL2 L3 M4 S12" indentXL="{= ${ui>/process} === 'CHANGE' ? 2 : 6}" indentL="{= ${ui>/process} === 'CHANGE' ? 9 : 6}"/></layoutData></VBox>
+            </l:Grid>
+          </Panel>
+          <Panel expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop cfaAmpPanel" visible="{= ${ui>/process} !== 'CREATE'}">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="{= ${ui>/go/done} ? 'Assets (' + ${ui>/go/count} + ')' : 'Assets'}"/>
+                <ToolbarSpacer/>
+                <Text text="{ui>/go/note}" class="cfaAmpSub"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <ScrollContainer vertical="true" horizontal="false" width="100%" height="{= ${ui>/go/rows}.length > 10 ? '26rem' : 'auto'}">
+            <Table items="{ui>/go/rows}" width="100%" sticky="ColumnHeaders" growing="true" growingThreshold="100" growingScrollToLoad="true"
+              noDataText="Enter the selection and press Go to see the assets.">
+              <columns>
+                <Column width="8rem"><Text text="Asset"/></Column>
+                <Column width="6rem"><Text text="Sub-number"/></Column>
+                <Column><Text text="Description"/></Column>
+                <Column width="7rem"><Text text="Asset Class"/></Column>
+                <Column width="8rem"><Text text="Cost Center"/></Column>
+                <Column width="8rem"><Text text="Profit Center"/></Column>
+                <Column width="6rem"><Text text="Plant"/></Column>
+                <Column width="7rem"><Text text="Location"/></Column>
+                <Column width="9rem"><Text text="Functional Area"/></Column>
+                <Column width="12rem"><Text text="Cost Center's Functional Area"/></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    <Text text="{ui>MasterFixedAsset}"/>
+                    <Text text="{ui>FixedAsset}"/>
+                    <Text text="{ui>FixedAssetDescription}" wrapping="false"/>
+                    <Text text="{ui>AssetClass}"/>
+                    <Text text="{ui>CostCenter}"/>
+                    <Text text="{ui>ProfitCenter}"/>
+                    <Text text="{ui>Plant}"/>
+                    <Text text="{ui>AssetLocation}"/>
+                    <ObjectStatus text="{ui>FunctionalArea}" state="{= ${ui>FunctionalAreaMismatch} === 'X' ? 'Warning' : 'None'}"/>
+                    <ObjectStatus text="{ui>CostCenterFunctionalArea}" state="{= ${ui>FunctionalAreaMismatch} === 'X' ? 'Warning' : 'None'}"
+                      icon="{= ${ui>FunctionalAreaMismatch} === 'X' ? 'sap-icon://alert' : ''}"/>
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+            </ScrollContainer>
+          </Panel>
+          <Panel expandable="true" expanded="true" width="100%" class="sapUiSmallMarginTop cfaAmpPanel">
+            <headerToolbar>
+              <OverflowToolbar>
+                <Title text="Fields to Change ({ui>/selCount} of {ui>/fieldCount})"/>
+                <ToolbarSpacer/>
+                <Button text="Usual Fields" press=".onFieldsDefault"/>
+                <Button text="Functional Area Fix" press=".onFieldsFa" visible="{= ${ui>/process} === 'CHANGE'}"/>
+                <Button text="All" press=".onFieldsAll"/>
+                <Button text="Clear" press=".onFieldsNone"/>
+                <Button text="Save as My Default" icon="sap-icon://save" press=".onFieldsSave"/>
+              </OverflowToolbar>
+            </headerToolbar>
+            <Text text="Valid From columns are added automatically when a time-dependent field is chosen. Reference columns (asset class, the cost centre's functional area) are added for information and are ignored on upload." class="sapUiTinyMarginBottom cfaAmpSub"/>
+            <FlexBox id="fieldGroups" wrap="Wrap" alignItems="Start" width="100%"/>
+          </Panel>
+        </VBox>
+      </content>
+      <footer>
+        <OverflowToolbar>
+          <Text text="{ui>/countText}"/>
+          <ToolbarSpacer/>
+          <Button text="Download Empty Template" icon="sap-icon://excel-attachment" press=".onDownloadEmpty"/>
+          <Button text="{= ${ui>/process} === 'CREATE' ? 'Download with Existing Assets' : 'Download Assets'}" type="Emphasized"
+            icon="sap-icon://download" press=".onDownloadData"/>
+        </OverflowToolbar>
+      </footer>
+    </Page>
+
+    <!-- ============================================================ FILE (edit lines like STO) -->
+    <Page id="pFile" title="{ui>/title} · {ui>/run/RunId} · {ui>/run/FileName}" showNavButton="true" navButtonPress=".onBack" class="cfaAmp">
+      <content>
+        <VBox class="cfaAmpWrap" height="100%">
+          <MessageStrip text="{ui>/estimate}" type="None" showIcon="true" customIcon="sap-icon://history" visible="{= !!${ui>/estimate}}" class="cfaFileStrip"/>
+          <MessageStrip text="Posted lines are locked (grey, with a lock). To change a posted asset again, use Add Line or upload a new file. White boxes can be edited." type="Information" showIcon="true"
+            visible="{= ${ui>/fcnt/locked} > 0}" class="sapUiTinyMarginTop cfaFileStrip"/>
+          <t:Table id="fileTable" rows="{ui>/fileView}" selectionMode="MultiToggle" visibleRowCountMode="Auto" minAutoRowCount="5"
+            enableColumnReordering="false" fixedColumnCount="3" width="100%" class="cfaFileTable">
+            <t:layoutData><FlexItemData growFactor="1" baseSize="0"/></t:layoutData>
+            <t:extension>
+              <OverflowToolbar>
+                <SegmentedButton selectedKey="{ui>/fileFilter}" selectionChange=".applyFileFilter">
+                  <items>
+                    <SegmentedButtonItem key="all" text="All ({ui>/fcnt/all})"/>
+                    <SegmentedButtonItem key="error" text="Errors ({ui>/fcnt/error})"/>
+                    <SegmentedButtonItem key="ready" text="Ready ({ui>/fcnt/ready})"/>
+                    <SegmentedButtonItem key="dirty" text="Changed ({ui>/fcnt/dirty})"/>
+                  </items>
+                </SegmentedButton>
+                <SearchField width="14rem" placeholder="Search" liveChange=".onFileSearch"/>
+                <ToolbarSpacer/>
+                <Button text="Download Unposted Lines" icon="sap-icon://excel-attachment" press=".onDownloadUnposted"/>
+                <Button text="Delete Upload" icon="sap-icon://delete" press=".onDeleteRun"/>
+                <Button text="Add Line" icon="sap-icon://add" press=".onAddLine"/>
+                <Button text="Delete Lines" icon="sap-icon://delete" press=".onDeleteFileLines"/>
+                <Button text="Save" icon="sap-icon://save" press=".onSaveFile" enabled="{= ${ui>/fcnt/dirty} > 0}"/>
+                <Button text="Save and Simulate" type="Emphasized" icon="sap-icon://simulate" press=".onSaveFile">
+                  <customData><core:CustomData key="sim" value="X"/></customData></Button>
+                <Button text="{ui>/postText}" type="Accept" icon="sap-icon://paper-plane" press=".onPost" enabled="{= ${ui>/cnt/ready} > 0}"/>
+              </OverflowToolbar>
+            </t:extension>
+          </t:Table>
+        </VBox>
+      </content>
+    </Page>
+  </NavContainer>
+</mvc:View>
