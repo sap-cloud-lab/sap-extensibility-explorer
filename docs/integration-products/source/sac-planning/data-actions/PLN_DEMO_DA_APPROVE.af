@@ -1,0 +1,14 @@
+// Data action: PLN_DEMO_DA_APPROVE   (default model PLN_DEMO_HUB)
+// Step 1 (Advanced Formulas): "Draft to Approved"
+// Run with target version = Approved after sign-off.
+// Approved is the only version S/4HANA pulls (filter in the pull job).
+CONFIG.TIME_HIERARCHY = CALENDARYEAR
+CONFIG.GENERATE_UNBOOKED_DATA = OFF
+
+MEMBERSET [d/Measures] = "AMOUNT"
+MEMBERSET [d/Date] = "202607" TO "202706"
+
+// Replace the whole year in Approved so a removed line also disappears
+DELETE()
+
+DATA() = RESULTLOOKUP([d/Version] = "public.Draft")

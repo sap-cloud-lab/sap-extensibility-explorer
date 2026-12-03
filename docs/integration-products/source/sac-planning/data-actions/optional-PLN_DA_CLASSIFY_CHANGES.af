@@ -1,0 +1,21 @@
+// OPTIONAL: classify in-year corrections into budget process types before they are sent.
+// Requires a dimension PLN_BP_PROC with members ENTR, SUPL, RETN, SEND, RECV plus staging
+// members KEYD (keyed budget change) and KEYT (keyed transfer). Planners key into KEYD/KEYT;
+// this action moves the value to the right process type and clears the staging member.
+// Map PLN_BP_PROC to BUDGETPROCESS in the S/4HANA pull configuration.
+CONFIG.TIME_HIERARCHY = CALENDARYEAR
+CONFIG.GENERATE_UNBOOKED_DATA = OFF
+MEMBERSET [d/Measures] = "AMOUNT"
+
+IF RESULTLOOKUP([d/PLN_BP_PROC] = "KEYD") > 0 THEN
+    DATA([d/PLN_BP_PROC] = "SUPL") = RESULTLOOKUP([d/PLN_BP_PROC] = "SUPL") + RESULTLOOKUP([d/PLN_BP_PROC] = "KEYD")
+ELSEIF RESULTLOOKUP([d/PLN_BP_PROC] = "KEYD") < 0 THEN
+    DATA([d/PLN_BP_PROC] = "RETN") = RESULTLOOKUP([d/PLN_BP_PROC] = "RETN") + RESULTLOOKUP([d/PLN_BP_PROC] = "KEYD")
+ENDIF
+IF RESULTLOOKUP([d/PLN_BP_PROC] = "KEYT") < 0 THEN
+    DATA([d/PLN_BP_PROC] = "SEND") = RESULTLOOKUP([d/PLN_BP_PROC] = "SEND") + RESULTLOOKUP([d/PLN_BP_PROC] = "KEYT")
+ELSEIF RESULTLOOKUP([d/PLN_BP_PROC] = "KEYT") > 0 THEN
+    DATA([d/PLN_BP_PROC] = "RECV") = RESULTLOOKUP([d/PLN_BP_PROC] = "RECV") + RESULTLOOKUP([d/PLN_BP_PROC] = "KEYT")
+ENDIF
+DELETE([d/PLN_BP_PROC] = "KEYD")
+DELETE([d/PLN_BP_PROC] = "KEYT")
