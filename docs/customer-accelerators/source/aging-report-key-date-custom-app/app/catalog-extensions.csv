@@ -1,0 +1,4 @@
+app_id,app_title,business_catalog,catalog_description,why,action
+YY1_<timestamp>_AQWG,AP Aging (Key Date),SAP_FIN_BC_AP_ANALYTICS_PC,Accounts Payable - Analytics,holds the standard aging apps F4401 and F1733,Add then Publish
+YY1_<timestamp>_AQWG,AP Aging (Key Date),SAP_FIN_BC_AP_ANALYTIC_AU_PC,Accounts Payable - Analytics (country version),country AP analytics catalog used by the same AP roles,Add then Publish (only if the customer uses it)
+<old custom link tile>,AP Aging (old link),SAP_FIN_BC_AP_ANALYTICS_PC,Accounts Payable - Analytics,replaced by the report app,Remove (not Revoke) then Publish

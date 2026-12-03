@@ -10,7 +10,7 @@ Primary Solution Objects: YY1_IP19_MAINTPLAN_CUBE, YY1_Q_IP19_MAINT_SCHED
 
 # 1. Executive Summary
 
-CFA required a practical equivalent for the ECC IP19 maintenance planning report in SAP S/4HANA Cloud Public Edition. The standard SAP Maintenance Plan Scheduling Overview analytical query provided important scheduling information but did not provide all fields required by maintenance planners in one operational report.
+The customer required a practical equivalent for the ECC IP19 maintenance planning report in SAP S/4HANA Cloud Public Edition. The standard SAP Maintenance Plan Scheduling Overview analytical query provided important scheduling information but did not provide all fields required by maintenance planners in one operational report.
 
 A custom reporting solution was successfully delivered using SAP clean-core key-user extensibility and embedded analytics capabilities. The delivered solution uses a custom analytical cube, a custom analytical query and a Web Dynpro Grid Application artifact generated through Manage KPIs and Reports. This provided a cleaner, more SAP-like operational report than the raw multidimensional query output and avoided immediate need for developer extensibility.
 
@@ -151,7 +151,7 @@ Several options are available, but they do not all have the same level of suppor
 
 # 18. SAP Request and Escalation Position
 
-CFA is not requesting direct database table access and is not requesting an unsupported workaround. CFA is requesting a supported released consumption model for data that is already visible to the customer through SAP-delivered CDS content in Customer Data Browser.
+The customer is not requesting direct database table access and is not requesting an unsupported workaround. The customer is requesting a supported released consumption model for data that is already visible to the customer through SAP-delivered CDS content in Customer Data Browser.
 
 The firm but collaborative request to SAP is as follows: please either release I_MAINTTSKLISTSTRGYPACKAGETP for Custom CDS Views and/or developer extensibility, provide an equivalent released CDS view, or add Due Packages to I_MaintPlanSchedgOverviewCube / the standard Maintenance Plan Scheduling analytical content. The current limitation prevents customers from reproducing standard SAP maintenance planning information in a customer-required operational report.
 
@@ -175,13 +175,13 @@ Suggested incident title:
 IP19 Equivalent Report - Due Packages Field Not Available in Released CDS / Extensibility Model
 
 Suggested incident description:
-CFA has built an IP19-equivalent maintenance planning report in SAP S/4HANA Cloud Public Edition using a custom analytical cube and custom analytical query. The report is based on I_MaintPlanSchedgOverviewCube and has been published through Manage KPIs and Reports as a Web Dynpro Grid Application. Most mandatory fields have been delivered successfully.
+The customer has built an IP19-equivalent maintenance planning report in SAP S/4HANA Cloud Public Edition using a custom analytical cube and custom analytical query. The report is based on I_MaintPlanSchedgOverviewCube and has been published through Manage KPIs and Reports as a Web Dynpro Grid Application. Most mandatory fields have been delivered successfully.
 
 The remaining business-critical field is Due Packages. Standard SAP maintenance plan display shows Due Packages at maintenance call level. SAP field help indicates the value is dynamically determined from maintenance packages and maintenance strategy/task list assignment.
 
-CFA identified that I_MAINTTSKLISTSTRGYPACKAGETP contains Maintenance Package Number, Cycle Text and Operation Short Text. C_MAINTENANCEITEMDEX_2 provides the join path from maintenance item to task list type, task list group and group counter. Therefore a valid derivation path exists. However, I_MAINTTSKLISTSTRGYPACKAGETP is visible in Customer Data Browser but not available in Custom CDS Views. In Eclipse ADT the object is searchable but opening the Data Definition returns HTTP 403 Forbidden.
+The customer identified that I_MAINTTSKLISTSTRGYPACKAGETP contains Maintenance Package Number, Cycle Text and Operation Short Text. C_MAINTENANCEITEMDEX_2 provides the join path from maintenance item to task list type, task list group and group counter. Therefore a valid derivation path exists. However, I_MAINTTSKLISTSTRGYPACKAGETP is visible in Customer Data Browser but not available in Custom CDS Views. In Eclipse ADT the object is searchable but opening the Data Definition returns HTTP 403 Forbidden.
 
-CFA requests SAP to provide a released and supported CDS/API for consuming maintenance task list strategy package data, or to expose Due Packages in I_MaintPlanSchedgOverviewCube / standard maintenance scheduling analytics. The data already exists within SAP-delivered CDS content and is visible in a customer-facing SAP tool; the current blocker is lack of release for reporting extensibility consumption.
+The customer requests SAP to provide a released and supported CDS/API for consuming maintenance task list strategy package data, or to expose Due Packages in I_MaintPlanSchedgOverviewCube / standard maintenance scheduling analytics. The data already exists within SAP-delivered CDS content and is visible in a customer-facing SAP tool; the current blocker is lack of release for reporting extensibility consumption.
 
 # 23. Appendix A - Evidence Register
 
@@ -251,10 +251,10 @@ The screenshots below are the screenshots that were available as files during do
 
 ## SAP Request Summary
 
-CFA requests SAP to provide one of the following supported options:
+The customer requests SAP to provide one of the following supported options:
 
 1. Release `I_MAINTTSKLISTSTRGYPACKAGETP` for Custom CDS Views / customer extensibility consumption.
 2. Provide an equivalent released CDS/API exposing Maintenance Plan, Maintenance Item, Task List Type, Task List Group, Group Counter, Maintenance Package Number and Cycle Text.
 3. Expose Due Packages directly in `I_MaintPlanSchedgOverviewCube` or the standard Maintenance Plan Scheduling analytical content.
 
-CFA is not requesting direct table access. The data exists in SAP-delivered CDS content and is visible through Customer Data Browser. The gap is a release/consumption gap across customer extensibility tooling.
+The customer is not requesting direct table access. The data exists in SAP-delivered CDS content and is visible through Customer Data Browser. The gap is a release/consumption gap across customer extensibility tooling.

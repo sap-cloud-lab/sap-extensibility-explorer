@@ -1,0 +1,26 @@
+{
+  "_about": "Settings of the report app created in Manage KPIs and Reports for the key-date aging query, as read back from the launchpad target mapping. Tenant-specific IDs replaced with placeholders.",
+  "createdIn": "Manage KPIs and Reports (#AnalyticObject-manage) > Multidimensional Reports > Create",
+  "report": {
+    "title": "AP Aging (Key Date)",
+    "subtitle": "the customer's usual subtitle for custom apps",
+    "fioriId": "YY1_AP_AGING_KEYDATE",
+    "reportType": "Multidimensional Web Dynpro Report",
+    "dataSource": "2CYY1_<generated id of YY1_APFLEXIBLEAGING>"
+  },
+  "generated": {
+    "iamAppId": "YY1_<timestamp>_AQWG",
+    "iamAppType": "WebDynpro Grid App",
+    "semanticObject": "AnalyticQuery",
+    "action": "analyze",
+    "intentParameter": "bsa_query=2CYY1_<generated id>",
+    "applicationType": "WDA",
+    "webDynproApplication": "FPM_BICS_OVP",
+    "formFactors": { "desktop": true, "tablet": true, "phone": false }
+  },
+  "catalogExtensions": "see catalog-extensions.csv",
+  "notes": [
+    "The IAM app ID ending in _AQWG is what gives business users access to the query. A custom link tile to #AnalyticQuery-analyze does not.",
+    "The report launches the SAP Web Dynpro multidimensional grid, which is offered for desktop and tablet only."
+  ]
+}

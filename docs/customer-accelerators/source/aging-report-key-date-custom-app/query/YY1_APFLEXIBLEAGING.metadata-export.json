@@ -1,0 +1,51 @@
+{
+  "_about": "Read-only export of the key-date aging query, taken from the OData metadata of the generated service YY1_APFLEXIBLEAGING_CDS and compared with the SAP-delivered C_APFLEXIBLEAGING_CDS. Tenant values removed.",
+  "release": "SAP S/4HANA Cloud Public Edition 2608",
+  "query": {
+    "name": "YY1_APFLEXIBLEAGING",
+    "description": "Aging Analysis Smart Business App",
+    "createdWith": "Custom Analytical Queries (legacy key user app)",
+    "dataSource": "SAP AP flexible aging analytical model (the source used by C_APFLEXIBLEAGING)",
+    "odataService": "YY1_APFLEXIBLEAGING_CDS",
+    "resultEntity": "YY1_APFLEXIBLEAGINGResult",
+    "parameterEntity": "YY1_APFLEXIBLEAGINGParameters",
+    "technicalQueryId": "2CYY1_<generated>  (shown in Manage KPIs and Reports as the data source; different in every tenant)"
+  },
+  "parameters": [
+    { "name": "P_KeyDate", "edmType": "Edm.DateTime", "label": "P_KEYDATE", "mandatory": true, "userInput": true, "referenceDefault": "none - the user enters the key date" },
+    { "name": "P_AgingGridMeasureInDays", "edmType": "Edm.Int64", "label": "Width of Aging Grid", "mandatory": true, "userInput": true, "referenceDefault": 30 },
+    { "name": "P_NumberOfAgingGridColumns", "edmType": "Edm.Int64", "label": "Number of Aging Grid", "mandatory": true, "userInput": true, "referenceDefault": 4 },
+    { "name": "P_DisplayCurrency", "edmType": "Edm.String", "maxLength": 5, "label": "Display Currency", "mandatory": true, "userInput": true, "referenceDefault": "the customer's reporting currency - set it explicitly" },
+    { "name": "P_ExchangeRateType", "edmType": "Edm.String", "maxLength": 4, "label": "Exchange Rate Type", "mandatory": true, "userInput": true, "referenceDefault": "M" }
+  ],
+  "dimensions": [
+    { "name": "CompanyCode", "label": "Company Code", "text": "CompanyCodeName" },
+    { "name": "Supplier", "label": "Supplier", "text": "SupplierName" },
+    { "name": "SupplierAccountGroup", "label": "Supplier Acct Group", "text": "SupplierAccountGroupName" },
+    { "name": "GLAccount", "label": "G/L Account", "text": "GLAccountLongName" },
+    { "name": "ChartOfAccounts", "label": "Chart of Accounts", "text": "ChartOfAccountsName" },
+    { "name": "SpecialGLCode", "label": "Special G/L", "text": "SpecialGLCodeName" },
+    { "name": "AccountingDocumentCategory", "label": "Document Status", "text": "AccountingDocumentCategoryName" },
+    { "name": "TransactionCurrency", "label": "Transaction Currency" },
+    { "name": "DisplayCurrency", "label": "Display Currency" },
+    { "name": "ExchangeRateType", "label": "Exchange Rate Type" },
+    { "name": "AgingGridText", "label": "Aging Grid" }
+  ],
+  "measures": [
+    { "name": "AmountInDisplayCurrency_E", "label": "Amount in Displ.Crcy", "unit": "DisplayCurrency" },
+    { "name": "TotalNotOvrdAmtInDspCrcy", "label": "Not Overdue Amount", "unit": "DisplayCurrency" },
+    { "name": "TotalOverdueAmtInDspCrcy_E", "label": "Overdue Amount", "unit": "DisplayCurrency" }
+  ],
+  "comparisonWithStandard": {
+    "standardQuery": "C_APFLEXIBLEAGING",
+    "standardKeyDateParameter": "P_DateFunction (a date function that resolves to the current date)",
+    "customKeyDateParameter": "P_KeyDate (a date the user types)",
+    "otherParameters": "identical: P_AgingGridMeasureInDays, P_NumberOfAgingGridColumns, P_DisplayCurrency, P_ExchangeRateType",
+    "dimensions": "identical (11)",
+    "measures": "identical (3)"
+  },
+  "agingGridBehaviour": {
+    "buckets": "2 x Number of Aging Grid. With width 30 and number 4 the report shows 8 rows: 01. < -90, 02. -90 - -61, 03. -60 - -31, 04. -30 - 0, 05. 1 - 30, 06. 31 - 60, 07. 61 - 90, 08. > 90",
+    "sign": "Negative ranges hold overdue items (days past the net due date at the key date); positive ranges hold items not yet due (days until the net due date)."
+  }
+}
