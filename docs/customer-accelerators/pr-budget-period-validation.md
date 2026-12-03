@@ -4,7 +4,7 @@
 
 This accelerator implements a public-sector Purchase Requisition validation where Budget Period must not be earlier than the current fiscal year.
 
-For CFA, the fiscal year runs July to June. For example, 5 July 2026 belongs to FY2027, so Budget Period `2026` must be blocked and Budget Period `2027` or later is allowed.
+For the reference customer, the fiscal year runs July to June. For example, 5 July 2026 belongs to FY2027, so Budget Period `2026` must be blocked and Budget Period `2027` or later is allowed.
 
 ## Extensibility Classification
 
@@ -18,12 +18,12 @@ For CFA, the fiscal year runs July to June. For example, 5 July 2026 belongs to 
 
 ## Business Requirement
 
-When a CFA purchase requisition is created or changed, the PR account assignment Budget Period must be greater than or equal to the current CFA fiscal year.
+When a purchase requisition is created or changed, the PR account assignment Budget Period must be greater than or equal to the current customer fiscal year.
 
 The validation must:
 
 - Use the current system date/check date, not delivery date.
-- Derive current fiscal year using CFA's July-to-June rule.
+- Derive current fiscal year using the customer's July-to-June rule.
 - Validate Budget Period on PR account assignment rows.
 - Raise a hard error when Budget Period is earlier than current fiscal year.
 - Keep the custom message short enough for SAP's message display.
@@ -37,7 +37,7 @@ The validation must:
 | Account assignment table | `PURCHASEREQACCASSGNMT_TABLE` |
 | Budget Period field | `BUDGETPERIOD` |
 | Delete indicator | `ISDELETED` |
-| Custom message example | `CFA PR item 00010: BP 2026 < FY 2027` |
+| Custom message example | `Custom PR item 00010: BP 2026 < FY 2027` |
 | Confirmed paths | PR create and PR change |
 
 ## Why This BAdI Was Used
@@ -49,7 +49,7 @@ Testing confirmed the BAdI triggers for both PR create and PR change.
 ## Implementation Notes
 
 1. Calculate current fiscal year from `cl_abap_context_info=>get_system_date( )`.
-2. For CFA, increment the calendar year when the month is July or later.
+2. For the reference customer, increment the calendar year when the month is July or later.
 3. Loop through `PURCHASEREQACCASSGNMT_TABLE`.
 4. Skip deleted rows and blank Budget Period values.
 5. Move `BUDGETPERIOD` into a string and condense it before numeric validation.
@@ -61,13 +61,13 @@ Testing confirmed the BAdI triggers for both PR create and PR change.
 ```abap
 ************************************************************************
 * Business Requirement:
-* CFA is a public-sector customer and uses Budget Period on Purchase
+* The reference customer is a public-sector organisation and uses Budget Period on Purchase
 * Requisition account assignment.
 *
 * During PR create/change/check, the Budget Period must not be earlier
-* than the current CFA fiscal year.
+* than the current customer fiscal year.
 *
-* CFA fiscal year runs from July to June.
+* Reference customer fiscal year runs from July to June.
 * Example: July 2026 belongs to FY2027.
 *
 * Therefore, if a PR is created or changed in FY2027:
@@ -81,7 +81,7 @@ DATA: lv_budgetperiod_text TYPE string.
 DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
 DATA(lv_current_fy) = CONV i( lv_today(4) ).
 
-* CFA fiscal year: July to June.
+* Reference customer fiscal year: July to June.
 IF lv_today+4(2) >= '07'.
   lv_current_fy = lv_current_fy + 1.
 ENDIF.
@@ -104,7 +104,7 @@ LOOP AT purchasereqaccassgnmt_table INTO DATA(ls_pr_account).
     ls_message-messageid = '00'.
     ls_message-messagenumber = '001'.
     ls_message-messagevariable1 =
-      |CFA PR item { ls_pr_account-purchaserequisitionitem }: BP invalid|.
+      |Custom PR item { ls_pr_account-purchaserequisitionitem }: BP invalid|.
 
     APPEND ls_message TO messages.
     CONTINUE.
@@ -118,7 +118,7 @@ LOOP AT purchasereqaccassgnmt_table INTO DATA(ls_pr_account).
     ls_message-messageid = '00'.
     ls_message-messagenumber = '001'.
     ls_message-messagevariable1 =
-      |CFA PR item { ls_pr_account-purchaserequisitionitem }: BP { lv_budgetperiod_text } < FY { lv_current_fy }|.
+      |Custom PR item { ls_pr_account-purchaserequisitionitem }: BP { lv_budgetperiod_text } < FY { lv_current_fy }|.
 
     APPEND ls_message TO messages.
 
@@ -142,7 +142,7 @@ ENDLOOP.
 The first PR create test used a longer message and SAP cut off the text in the message popup. The final message was shortened to:
 
 ```text
-CFA PR item 00010: BP 2026 < FY 2027
+Custom PR item 00010: BP 2026 < FY 2027
 ```
 
 An intermediate version incorrectly showed `BP invalid` because Budget Period was treated as fixed-length character text with trailing blanks. The final code moves the value into a string and uses `CONDENSE ... NO-GAPS` before numeric validation.

@@ -4,7 +4,7 @@
 
 This accelerator implements a purchase order change validation for public-sector customers where `Budget Period` must not be earlier than the current fiscal year.
 
-The source example is CFA. CFA follows a July-to-June fiscal year, so a save date of 5 July 2026 belongs to FY2027. Under that rule, Budget Period `2026` must be blocked and Budget Period `2027` or later is allowed.
+The source example is a public-sector customer that follows a July-to-June fiscal year, so a save date of 5 July 2026 belongs to FY2027. Under that rule, Budget Period `2026` must be blocked and Budget Period `2027` or later is allowed.
 
 The pattern is reusable for other public-sector customers that maintain budgetary control dimensions such as Fund, Grant, Functional Area, Budget Period, Cost Center, Profit Center, WBS, and related account assignment fields.
 
@@ -33,10 +33,10 @@ The rule must not block the entire purchase order simply because older lines exi
 
 ## Business Requirement
 
-For the source CFA scenario:
+For the source scenario:
 
 - Determine current fiscal year from the system save/change date.
-- CFA fiscal year runs July to June.
+- The reference customer's fiscal year runs July to June.
 - July 2026 to June 2027 is FY2027.
 - If current fiscal year is FY2027, Budget Period `2026` must be blocked.
 - Budget Period `2027` or later must be allowed by the custom validation.
@@ -48,18 +48,18 @@ For the source CFA scenario:
 
 Capture these decisions before implementation:
 
-| Decision Area | Customer-Specific Question | Example From CFA |
+| Decision Area | Customer-Specific Question | Example From The Reference Customer |
 | --- | --- | --- |
 | Fiscal-year basis | Should the rule use system save date, document date, delivery date, posting date, or company-code fiscal-year variant? | Use system save date/change date. |
 | Fiscal-year calendar | What fiscal year pattern applies? | July to June. |
-| Company-code scope | Does the rule apply to all company codes or selected public-sector entities only? | CFA company code/scope. |
+| Company-code scope | Does the rule apply to all company codes or selected public-sector entities only? | Reference company code/scope. |
 | Document types | Which PO document types are in scope? | Confirm per customer. |
 | Account assignment categories | Should the rule apply to all account assignments or only selected categories such as K, P, or F? | Confirm per customer. |
 | Budget Period mandatory behavior | If Budget Period is blank, should custom logic skip it or block it? | Source example skips initial values because SAP/field control handles mandatory entry separately. |
 | Closed line behavior | Should delivered/finally invoiced items be skipped? | Yes. |
 | Historical unchanged lines | Should old untouched lines be ignored? | Yes. |
 | Multi-account assignment | Should every active account assignment split be checked? | Yes. |
-| Message wording | What customer prefix and text should users see? | `CFA custom check:`. |
+| Message wording | What customer prefix and text should users see? | `Custom check:`. |
 | Translation | Is a translatable message/code list required? | Not in source build; consider for production reuse. |
 | Create path | Does the selected BAdI expose account assignments during create? | No in tested source path; handle separately. |
 | PR path | Is Purchase Requisition required? | Yes later, but separate object/BAdI. |
@@ -103,7 +103,7 @@ Capture these decisions before implementation:
 | Account assignment delete indicator | `ISDELETED` |
 | Item close indicators | `ISCOMPLETELYDELIVERED`, `ISFINALLYINVOICED` |
 | Saved account assignment read | `I_PurOrdAccountAssignmentAPI01` |
-| Custom message prefix example | `CFA custom check:` |
+| Custom message prefix example | `Custom check:` |
 
 ## Why This BAdI Was Used
 
@@ -210,7 +210,7 @@ LOOP AT purchaseorderitems INTO DATA(ls_po_item).
       CLEAR ls_message.
       ls_message-messagetype = 'E'.
       ls_message-messagevariable1 =
-        |CFA custom check: PO item { ls_po_accounting-purchaseorderitem } Budget Period { ls_po_accounting-budgetperiod } < FY { lv_current_fy }|.
+        |Custom check: PO item { ls_po_accounting-purchaseorderitem } Budget Period { ls_po_accounting-budgetperiod } < FY { lv_current_fy }|.
 
       APPEND ls_message TO messages.
 
@@ -225,12 +225,12 @@ ENDLOOP.
 
 | Code Area | What To Adapt | Why |
 | --- | --- | --- |
-| Fiscal-year derivation | Replace July-to-June logic if customer uses a different fiscal calendar. | Avoid hardcoding CFA-specific behavior for other customers. |
+| Fiscal-year derivation | Replace July-to-June logic if customer uses a different fiscal calendar. | Avoid hardcoding customer-specific behavior for other customers. |
 | Company-code selection | Add company code or purchasing organization scope if needed. | Some customers may only need the rule for public-sector entities. |
 | Document types | Restrict by PO type if required. | Avoid applying rule to unrelated PO processes. |
 | Account assignment categories | Restrict by category if required. | Some customers may only require cost center, WBS, asset, or fund-related checks. |
 | Initial Budget Period handling | Decide whether blank Budget Period should be skipped or blocked. | Depends on field control and business process. |
-| Message prefix | Replace `CFA custom check:` with customer-specific wording. | Helps users distinguish custom rules from SAP standard errors. |
+| Message prefix | Replace `Custom check:` with customer-specific wording. | Helps users distinguish custom rules from SAP standard errors. |
 | Translation | Use code list/message approach where required. | Hardcoded text may not be suitable for multilingual tenants. |
 | Create handling | Use a different create-time BAdI/context if account rows are missing. | The PO change BAdI may not have complete create data. |
 
@@ -244,14 +244,14 @@ These findings are useful when reimplementing the accelerator:
 | Use `ls_po_item-isdeleted` | Failed because PO item structure did not expose `ISDELETED`. | Use account assignment `ISDELETED` instead. |
 | Compare against `purchaseorderaccounting_db` | Failed because the BAdI did not expose that table. | Read saved value from `I_PurOrdAccountAssignmentAPI01`. |
 | Implement create validation in the same final-check path | BAdI triggered, but `PURCHASEORDERACCOUNTING` had zero rows in the tested create path. | Design create validation separately. |
-| Use an unlabelled custom message | Hard to distinguish from SAP standard validation. | Prefix the message, for example `CFA custom check:`. |
+| Use an unlabelled custom message | Hard to distinguish from SAP standard validation. | Prefix the message, for example `Custom check:`. |
 
 ## Message Design
 
 Custom message example:
 
 ```text
-CFA custom check: PO item 00010 Budget Period 2026 < FY 2027
+Custom check: PO item 00010 Budget Period 2026 < FY 2027
 ```
 
 SAP standard messages can still appear in the same message list. Example observed in the source scenario:

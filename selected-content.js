@@ -3733,54 +3733,90 @@ window.customerSampleItems = [
         "linkLabel":  "Source code pending"
     },
     {
-        "id":  "customer-aging-report-key-date-inapp",
-        "laneKey":  "inapp",
-        "source":  "Customer",
-        "sourceType":  "Customer Accelerator",
-        "title":  "Aging Report with Specific Key Date",
-        "status":  "Customer accelerator",
-        "pattern":  "Finance Reporting",
-        "description":  "Custom AP aging app that allows users to select a specific key date where the standard app flow did not meet the requirement.",
-        "function":  "Provides a controlled key-date parameter for accounts payable aging so finance users can run the report for the exact date they need.",
-        "summary":  "A custom in-app reporting accelerator for AP aging where the original SAP app and linked analysis options did not provide the required key-date behavior.",
-        "useCase":  "Use this when Accounts Payable aging must be reviewed for a specific historical or business key date and the standard app flow does not give users enough control.",
-        "whenToUse":  "Choose this when the requirement is reporting-focused, can be solved with released analytical content/custom app configuration, and should stay inside SAP S/4HANA Cloud.",
-        "implementation":  [
-                               "Confirm the reporting gap against SAP app F4401, Aging Report for Accounts Payable, and document the missing key-date behavior.",
-                               "Review linked analysis options such as C_F5240 Analyze KPI Details and F1733 Aging Analysis with CDS C_APFLEXIBLEAGING to confirm they do not solve the required key-date selection.",
-                               "Create a custom analytical app or report variant that exposes a clear key-date parameter for the AP aging logic.",
-                               "Validate the output against the standard report for current-date scenarios, then test historical key dates, currency display, interval buckets, and exchange-rate type.",
-                               "Publish the custom app tile with role access, final filter defaults, and implementation notes for finance users."
-                           ],
-        "technicalNotes":  {
-                               "title":  "App References and Design Notes",
-                               "bullets":  [
-                                               "Standard app reviewed: F4401 - Aging Report for Accounts Payable.",
-                                               "Linked app reviewed: C_F5240 - Analyze KPI Details.",
-                                               "Related SAP app/CDS reviewed: F1733 - Aging Analysis (S/4HANA), CDS C_APFLEXIBLEAGING.",
-                                               "Design decision: create a new custom app because the standard/linked app path did not provide the required specific key-date selection."
-                                           ]
-                           },
-        "sources":  [
-                        {
-                            "label":  "Customer implementation notes: Aging report key date custom app",
-                            "url":  "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/content-updates/docs/customer-accelerators/aging-report-key-date-custom-app.md"
-                        },
-                        {
-                            "label":  "Reusable public-cloud accelerator playbook",
-                            "url":  "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/content-updates/docs/customer-accelerators/reusable-public-cloud-accelerator-playbook.md"
-                        },
-                        {
-                            "label":  "SAP Fiori Apps Library: F4401 Aging Report for Accounts Payable",
-                            "url":  "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('F4401')"
-                        },
-                        {
-                            "label":  "SAP Fiori Apps Library: F1733 Aging Analysis",
-                            "url":  "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('F1733')"
-                        }
-                    ],
-        "url":  "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/content-updates/docs/customer-accelerators/aging-report-key-date-custom-app.md",
-        "linkLabel":  "Open implementation notes"
+        "id": "customer-aging-report-key-date-inapp",
+        "laneKey": "inapp",
+        "source": "Customer",
+        "sourceType": "Customer Accelerator",
+        "title": "AP Aging with a Selectable Key Date",
+        "status": "Customer accelerator",
+        "pattern": "Finance Reporting",
+        "description": "AP aging report that ages open items at any key date the user enters; SAP's standard aging apps only age as at today.",
+        "function": "Copies SAP's AP aging query with the key date opened as a mandatory input, publishes it as a report app and adds it to the AP analytics catalogs so every user of the standard aging apps gets it.",
+        "summary": "A key user (in-app) reporting accelerator: Custom Analytical Query + Manage KPIs and Reports + Custom Catalog Extensions. No code, no BTP, SAP's own aging logic, transported in a software collection.",
+        "useCase": "Use this when finance needs AP aging as at a past month end or audit date, and F4401 / F1733 only show today's aging.",
+        "workingExample": [
+            {
+                "html": "<p>A finance user finds <strong>AP Aging (Key Date)</strong> in launchpad search, enters 31 May as the key date and adds Aging Grid to the rows. Changing the key date to 30 June re-ages the same open items one bucket older.</p><p><strong>Demo recording (23 seconds)</strong></p><video controls preload=\"metadata\" playsinline poster=\"assets/working-examples/aging-report-key-date-custom-app/poster.jpg\" style=\"width:100%;max-width:1512px;border:1px solid #dde2de;background:#fff\" src=\"assets/working-examples/aging-report-key-date-custom-app/demo.mp4\"></video>"
+            }
+        ],
+        "whenToUse": "Choose this when the requirement is read-only AP aging at a chosen date, SAP's aging logic is acceptable, and the report should stay inside SAP S/4HANA Cloud with the same users as the standard aging apps.",
+        "implementation": [
+            "Confirm key dates, bucket width and count, reporting currency, exchange rate type and the AP catalogs in use; save today's F1733 totals as the baseline.",
+            "In Custom Analytical Queries (legacy app), create YY1_APFLEXIBLEAGING on the AP flexible aging data source used by C_APFLEXIBLEAGING.",
+            "Set the key date to ready for input, mandatory, no default; keep grid width 30, grid count 4, display currency and exchange rate type M as inputs with defaults; add all 11 dimensions and 3 measures; publish.",
+            "Run check script 01: the query must expose P_KeyDate while SAP's query exposes P_DateFunction, with identical dimensions and measures.",
+            "In Manage KPIs and Reports create a Multidimensional Web Dynpro Report on the query; this generates the IAM app YY1_<id>_AQWG and the launch target.",
+            "In Custom Catalog Extensions add the app to SAP_FIN_BC_AP_ANALYTICS_PC (and SAP_FIN_BC_AP_ANALYTIC_AU_PC if used) and publish; remove any old custom link tile with Remove, not Revoke.",
+            "Run check scripts 02 and 03: no catalog gaps, no role gaps, launch target found.",
+            "Test with a business user who has only finance roles, then export the software collection to test and production; users sign out and in after import."
+        ],
+        "technicalNotes": {
+            "title": "Technical Design And Escalation Notes",
+            "bullets": [
+                "Key user objects only: Custom Analytical Query YY1_APFLEXIBLEAGING (OData YY1_APFLEXIBLEAGING_CDS), report app from Manage KPIs and Reports (WebDynpro Grid App, FPM_BICS_OVP), Custom Catalog Extensions.",
+                "SAP's query C_APFLEXIBLEAGING uses P_DateFunction for the key date (always today); the accelerator query uses P_KeyDate (Edm.DateTime, mandatory, user input). All other parameters, dimensions and measures are identical.",
+                "Aging Grid shows 2 x Number of Aging Grid ranges; negative ranges are overdue at the key date, positive ranges not yet due.",
+                "A custom link tile to #AnalyticQuery-analyze?bsa_query=... opens only for key users and administrators. Business users need the report app (IAM app ending _AQWG) in a catalog of their role.",
+                "Transport: query, report and catalog extensions in the collection that already holds the query; catalog extensions must be Published; Revoke blocks export, Remove exports a deletion.",
+                "Limit: legacy Custom Analytical Queries creation is being withdrawn (SAP KBA 3718160) and the current app forces the key date to today; check the tenant first, otherwise raise an SAP incident.",
+                "Limit: the Web Dynpro grid runs on desktop and tablet, not phone."
+            ],
+            "codeTitle": "Read-only check: is the key date a user input? (scripts/01-query-keydate-check.js, shortened)",
+            "code": "const read = async (name) => {\n  const xml = await (await fetch(`/sap/opu/odata/sap/${name}_CDS/$metadata`)).text();\n  const doc = new DOMParser().parseFromString(xml, 'text/xml');\n  const par = [...doc.getElementsByTagName('EntityType')]\n    .find((t) => /Parameters$/.test(t.getAttribute('Name')));\n  return [...par.getElementsByTagName('Property')]\n    .filter((p) => p.getAttribute('sap:parameter'))\n    .map((p) => p.getAttribute('Name'));\n};\nconsole.log('custom  ', await read('YY1_APFLEXIBLEAGING'));\n// P_KeyDate, P_AgingGridMeasureInDays, P_NumberOfAgingGridColumns, P_DisplayCurrency, P_ExchangeRateType\nconsole.log('standard', await read('C_APFLEXIBLEAGING'));\n// P_DateFunction, P_AgingGridMeasureInDays, P_NumberOfAgingGridColumns, P_DisplayCurrency, P_ExchangeRateType"
+        },
+        "collapsibleSections": [
+            {
+                "title": "Standard SAP Analysis",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>SAP app / object</th><th>Why it does not meet the requirement</th></tr></thead><tbody><tr><td>F4401 Aging Report for Accounts Payable</td><td>Ages at today's date only</td></tr><tr><td>F1733 Aging Analysis (C_APFLEXIBLEAGING)</td><td>Key date is P_DateFunction, which resolves to today</td></tr><tr><td>Custom Analytical Queries (current app)</td><td>Hides the key-date parameter of the aging data source; always today</td></tr><tr><td>Custom link tile to the query</td><td>Business users are not authorised; works only for key users and administrators</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Object Inventory",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Object</th><th>Type</th><th>Created in</th></tr></thead><tbody><tr><td>YY1_APFLEXIBLEAGING</td><td>Custom Analytical Query</td><td>Custom Analytical Queries (legacy)</td></tr><tr><td>YY1_APFLEXIBLEAGING_CDS / 2CYY1_&lt;id&gt;</td><td>Generated OData service / technical query ID</td><td>on publish</td></tr><tr><td>AP Aging (Key Date)</td><td>Multidimensional Web Dynpro Report</td><td>Manage KPIs and Reports</td></tr><tr><td>YY1_&lt;timestamp&gt;_AQWG</td><td>IAM app, WebDynpro Grid App (generated)</td><td>Manage KPIs and Reports</td></tr><tr><td>SAP_FIN_BC_AP_ANALYTICS_PC, SAP_FIN_BC_AP_ANALYTIC_AU_PC</td><td>Custom Catalog Extensions</td><td>Custom Catalog Extensions</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Test Script",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>#</th><th>Test</th><th>Expected</th></tr></thead><tbody><tr><td>AGE-001</td><td>Key date = today, same currency and rate type as F1733</td><td>Totals equal the standard baseline</td></tr><tr><td>AGE-002</td><td>Key date = last month end, rows = Aging Grid</td><td>Items aged as at that date</td></tr><tr><td>AGE-003</td><td>Change key date to the next month end</td><td>Same items move to older buckets; paid items drop out</td></tr><tr><td>AGE-004</td><td>Width 15, Number 6</td><td>12 ranges of 15 days</td></tr><tr><td>AGE-006</td><td>Key date blank</td><td>P_KEYDATE is a required field</td></tr><tr><td>AGE-007</td><td>Business user with finance roles only</td><td>Report opens and runs</td></tr><tr><td>AGE-009</td><td>Scripts 01-03 in each tenant</td><td>Key date open; no catalog or role gaps; launch target found</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Values To Change For A New Customer",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Where</th><th>Reference value</th><th>Change to</th></tr></thead><tbody><tr><td>Query name and description</td><td>YY1_APFLEXIBLEAGING</td><td>Customer-neutral YY1_ name and a clear description</td></tr><tr><td>Display currency default</td><td>reporting currency of the reference build</td><td>Customer reporting currency, set explicitly</td></tr><tr><td>Exchange rate type default</td><td>M</td><td>Finance's reporting rate type</td></tr><tr><td>Grid defaults</td><td>30 days x 4</td><td>Customer buckets</td></tr><tr><td>Catalogs</td><td>SAP_FIN_BC_AP_ANALYTICS_PC, SAP_FIN_BC_AP_ANALYTIC_AU_PC</td><td>Output of script 02</td></tr><tr><td>Scripts 02 and 03</td><td>REPORT_APP_ID, TECHNICAL_QUERY_ID</td><td>Generated IDs in the customer tenant</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Rebuild Runbook For A New Tenant",
+                "html": "<ol><li>Run F1733 for today and save totals; run script 02 to list catalogs and roles.</li><li>Create YY1_APFLEXIBLEAGING in Custom Analytical Queries (legacy) on the AP flexible aging data source; key date = input, mandatory, no default; publish; run script 01.</li><li>Manage KPIs and Reports: create a Multidimensional Web Dynpro Report on the query; note the _AQWG app ID and 2CYY1_ query ID.</li><li>Custom Catalog Extensions: add the app to the AP analytics catalogs and publish (15-25 minutes).</li><li>Remove any old custom link tile (Remove, then Publish).</li><li>Run scripts 02 and 03; test with a business user.</li><li>Export the software collection; import to test and production; users sign out and in; rerun scripts 02 and 03.</li></ol>"
+            }
+        ],
+        "sources": [
+            {
+                "label": "Implementation notes: AP Aging with a Selectable Key Date",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/customer-accelerators/aging-report-key-date-custom-app.md"
+            },
+            {
+                "label": "Source files: query definition, report app, catalog extensions, transport manifest, check scripts",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/customer-accelerators/source/aging-report-key-date-custom-app"
+            },
+            {
+                "label": "SAP Fiori Apps Library: F4401 Aging Report for Accounts Payable",
+                "url": "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('F4401')"
+            },
+            {
+                "label": "SAP Fiori Apps Library: F1733 Aging Analysis",
+                "url": "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('F1733')"
+            }
+        ],
+        "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/customer-accelerators/aging-report-key-date-custom-app.md",
+        "linkLabel": "Open implementation notes",
+        "nextStep": "Check that the customer's development tenant can still create the key-date query, then rebuild with the runbook and run the three check scripts with a business user."
     },
     {
         "id":  "customer-inventory-consumption-sto-inapp",
@@ -3813,7 +3849,7 @@ window.customerSampleItems = [
                                                "Enabled access shown in the source PDF: API_PRODUCT_SRV / A_ProductPlantType and CDS view I_PRODUCTPLANT.",
                                                "Rejected option: MM_PUR_S4_PO_MODIFY_ITEM exposes Account Assignment Indicator but does not allow messages and could not access I_PRODUCTPLANT in this scenario.",
                                                "Rejected option: MM_PUR_S4_PO_CHECK_ALL_ITEMS did not expose the fields required for the validation.",
-                                               "Transport reference from the working notes: N2OK901863 - Inventory vs Consumption.",
+                                               "Transport reference from the working notes: <transport request> - Inventory vs Consumption.",
                                                "Related configuration references from the notes: 101655 Allow Cost Centre/WBS combination with Item Category U for STO, and 102909 Purchase Order Types.",
                                                "Runtime rule from the PDF: for PO types UB, UD, or ZUD, plant not equal to 2000, and account assignment K or P, read I_PRODUCTPLANT and block if the consumption indicator is initial."
                                            ],
@@ -3890,20 +3926,20 @@ ENDIF.`
         "status":  "Customer accelerator",
         "pattern":  "Procurement Control",
         "description":  "Purchase requisition create/change validation that blocks public-sector PR account assignments when Budget Period is earlier than the current fiscal year.",
-        "function":  "Uses Custom Logic in the PR check BAdI to enforce CFA's July-to-June fiscal-year Budget Period rule for PR account assignments.",
+        "function":  "Uses Custom Logic in the PR check BAdI to enforce the customer's July-to-June fiscal-year Budget Period rule for PR account assignments.",
         "summary":  "An in-app public-sector procurement control for customers using Fund, Grant, Functional Area, and Budget Period on purchase requisitions.",
         "useCase":  "Use this when a public-sector customer must stop PR create or change where Budget Period is earlier than the current fiscal year.",
         "whenToUse":  "Choose this when Budget Period is available in the purchase requisition account assignment table and the requirement is a hard validation at check/save time.",
         "implementation":  [
-                               "Confirm the customer's fiscal-year rule. For CFA, July to June means 5 July 2026 belongs to FY2027.",
+                               "Confirm the customer's fiscal-year rule. For the reference customer, July to June means 5 July 2026 belongs to FY2027.",
                                "Implement the PR check in Custom Logic using BAdI MM_PUR_S4_PR_CHECK.",
                                "Confirm PURCHASEREQACCASSGNMT_TABLE is available in the BAdI parameter list.",
                                "Confirm BUDGETPERIOD is available in PURCHASEREQACCASSGNMT_TABLE together with public-sector account assignment fields such as Grant and Functional Area.",
                                "Derive the current fiscal year from the system date at check/save time, not from delivery date.",
                                "Loop through PR account assignment rows, skip deleted rows and blank Budget Period values, then compare Budget Period with the calculated fiscal year.",
                                "Move Budget Period into a string and condense it before numeric validation because the field is exposed as fixed-length character text.",
-                               "Raise a short error message such as CFA PR item 00010: BP 2026 < FY 2027 so it remains readable in the SAP message list.",
-                               "Test both PR create and PR change; in the CFA tenant this BAdI triggered for both paths."
+                               "Raise a short error message such as Custom PR item 00010: BP 2026 < FY 2027 so it remains readable in the SAP message list.",
+                               "Test both PR create and PR change; in the reference tenant this BAdI triggered for both paths."
                            ],
         "technicalNotes":  {
                                "title":  "BAdI And Runtime Notes",
@@ -3921,13 +3957,13 @@ ENDIF.`
                                "codeTitle":  "PR Budget Period validation",
                                "code":  `************************************************************************
 * Business Requirement:
-* CFA is a public-sector customer and uses Budget Period on Purchase
+* The reference customer is a public-sector organisation and uses Budget Period on Purchase
 * Requisition account assignment.
 *
 * During PR create/change/check, the Budget Period must not be earlier
-* than the current CFA fiscal year.
+* than the current customer fiscal year.
 *
-* CFA fiscal year runs from July to June.
+* Reference customer fiscal year runs from July to June.
 * Example: July 2026 belongs to FY2027.
 *
 * Therefore, if a PR is created or changed in FY2027:
@@ -3941,7 +3977,7 @@ DATA: lv_budgetperiod_text TYPE string.
 DATA(lv_today) = cl_abap_context_info=>get_system_date( ).
 DATA(lv_current_fy) = CONV i( lv_today(4) ).
 
-* CFA fiscal year: July to June.
+* Reference customer fiscal year: July to June.
 IF lv_today+4(2) >= '07'.
   lv_current_fy = lv_current_fy + 1.
 ENDIF.
@@ -3964,7 +4000,7 @@ LOOP AT purchasereqaccassgnmt_table INTO DATA(ls_pr_account).
     ls_message-messageid = '00'.
     ls_message-messagenumber = '001'.
     ls_message-messagevariable1 =
-      |CFA PR item { ls_pr_account-purchaserequisitionitem }: BP invalid|.
+      |Custom PR item { ls_pr_account-purchaserequisitionitem }: BP invalid|.
 
     APPEND ls_message TO messages.
     CONTINUE.
@@ -3978,7 +4014,7 @@ LOOP AT purchasereqaccassgnmt_table INTO DATA(ls_pr_account).
     ls_message-messageid = '00'.
     ls_message-messagenumber = '001'.
     ls_message-messagevariable1 =
-      |CFA PR item { ls_pr_account-purchaserequisitionitem }: BP { lv_budgetperiod_text } < FY { lv_current_fy }|.
+      |Custom PR item { ls_pr_account-purchaserequisitionitem }: BP { lv_budgetperiod_text } < FY { lv_current_fy }|.
 
     APPEND ls_message TO messages.
 
@@ -4013,8 +4049,8 @@ ENDLOOP.`
         "useCase":  "Use this when a public-sector customer must stop users changing or progressing open PO items with a prior-year Budget Period, while allowing unrelated delivered, invoiced, or unchanged historical items to remain on the same PO.",
         "whenToUse":  "Choose this when Budget Period is available in the PO account assignment context and the requirement is a hard save-time validation rather than a defaulting, substitution, or reporting-only control.",
         "implementation":  [
-                               "Confirm the customer fiscal-year rule, for example CFA July to June where 5 July 2026 belongs to FY2027.",
-                               "Confirm whether the validation basis is system save/change date, document date, delivery date, posting date, or a company-code fiscal-year variant. For the CFA example, use system save date, not document or delivery date.",
+                               "Confirm the customer fiscal-year rule, for example a July-to-June year where 5 July 2026 belongs to FY2027.",
+                               "Confirm whether the validation basis is system save/change date, document date, delivery date, posting date, or a company-code fiscal-year variant. For the reference example, use system save date, not document or delivery date.",
                                "Confirm the business object split: implement PO and PR separately because they use different extensibility contexts.",
                                "For PO change, implement Custom Logic using BAdI BD_MMPUR_FINAL_CHECK_PO and keep the rule line-aware.",
                                "Read current PO item data from PURCHASEORDERITEMS and current account assignment data from PURCHASEORDERACCOUNTING.",
@@ -4022,7 +4058,7 @@ ENDLOOP.`
                                "Determine whether the PO item is relevant by comparing current item data with PURCHASEORDERITEMS_DB.",
                                "For account-assignment-only changes, compare the current Budget Period with the saved value from released CDS view I_PurOrdAccountAssignmentAPI01.",
                                "Raise an error only for relevant active account assignments where Budget Period is less than the derived current fiscal year.",
-                               "Prefix the message with a customer-specific marker such as CFA custom check: so support teams can distinguish it from SAP standard budget consumption date messages.",
+                               "Prefix the message with a customer-specific marker such as Custom check: so support teams can distinguish it from SAP standard budget consumption date messages.",
                                "Treat PO create as a separate design item if the chosen BAdI fires during create but does not expose account assignment rows at create save time."
                            ],
         "technicalNotes":  {
@@ -4121,7 +4157,7 @@ LOOP AT purchaseorderitems INTO DATA(ls_po_item).
       CLEAR ls_message.
       ls_message-messagetype = 'E'.
       ls_message-messagevariable1 =
-        |CFA custom check: PO item { ls_po_accounting-purchaseorderitem } Budget Period { ls_po_accounting-budgetperiod } < FY { lv_current_fy }|.
+        |Custom check: PO item { ls_po_accounting-purchaseorderitem } Budget Period { ls_po_accounting-budgetperiod } < FY { lv_current_fy }|.
 
       APPEND ls_message TO messages.
 

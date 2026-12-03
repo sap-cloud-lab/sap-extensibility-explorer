@@ -61,7 +61,7 @@ The working notes state:
 | Reviewed BAdI | `MM_PUR_S4_PO_MODIFY_ITEM` |
 | Reviewed BAdI | `MM_PUR_S4_PO_CHECK_ALL_ITEMS` |
 | API/CDS dependency | Custom field must be enabled for `I_PRODUCTPLANT` so the BAdI can read the product/plant indicator |
-| Transport reference | `N2OK901863 - Inventory vs Consumption` |
+| Transport reference | `<transport request> - Inventory vs Consumption` |
 | Build note | `SC - Custom Logic - MM - Version 4` |
 | Configuration reference | `101655 - Allow for Cost Centre, WBS combination with Item Category U - Stock Transport Order` |
 | Configuration reference | `102909 - Purchase Order Types` |
