@@ -99,7 +99,7 @@ function renderAssetCards() {
       (asset) => `
         <a class="asset-card card-link" href="${assetEscapeHtml(assetDetailUrl(asset))}" aria-label="View implementation guide for ${assetEscapeHtml(asset.title)}">
           <span class="asset-lane" data-lane="${assetEscapeHtml(asset.laneKey)}">${assetEscapeHtml(asset.lane)}</span>
-          <h3>${assetEscapeHtml(asset.title)}</h3>
+          <h3 title="${assetEscapeHtml(asset.title)}">${assetEscapeHtml(asset.title)}</h3>
           <p>${assetEscapeHtml(asset.shortDescription || asset.useCase)}</p>
           <div class="meta-row">
             <span class="pill">${assetEscapeHtml(asset.category || asset.sourceType)}</span>

@@ -594,7 +594,7 @@ function renderSampleCard(sample, laneKey, options = {}) {
         </svg>
       </span>
       ${isSapCard ? `<span class="card-origin-tag">SAP</span>` : ""}
-      <h3>${escapeHtml(sample.title)}</h3>
+      <h3 title="${escapeHtml(sample.title)}">${escapeHtml(sample.title)}</h3>
       <p class="sample-description">${escapeHtml(sample.description)}</p>
       <div class="meta-row">
         <span class="pill" data-status="${escapeHtml(sample.status)}">${escapeHtml(sample.status)}</span>
