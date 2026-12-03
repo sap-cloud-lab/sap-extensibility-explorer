@@ -4076,3 +4076,203 @@ body[data-page="home"] .tools-heading h2 {
     min-height: 0;
   }
 }
+
+/* ---------------------------------------------------------------
+   Compact sample cards (about 60% of the earlier height)
+   --------------------------------------------------------------- */
+.scenario-card {
+  grid-template-rows: auto auto 1fr auto;
+  row-gap: 8px;
+  min-height: 0;
+  padding: 50px 18px 16px;
+}
+
+.scenario-card .card-lane-tag {
+  top: 14px;
+  left: 18px;
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+
+.scenario-card .favorite-button {
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.scenario-card .favorite-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+.scenario-card h3 {
+  min-height: 0;
+  font-size: 16.5px;
+  line-height: 1.25;
+}
+
+.scenario-card .sample-description {
+  display: -webkit-box;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.scenario-card .meta-row {
+  height: auto;
+  max-height: 24px;
+}
+
+.scenario-card .pill {
+  min-height: 22px;
+  font-size: 10.5px;
+}
+
+.scenario-card .setup-link {
+  min-height: 30px;
+  margin-top: 0;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.scenario-card .setup-link svg {
+  width: 17px;
+  height: 17px;
+}
+
+.scenario-card .card-origin-tag {
+  right: 16px;
+  bottom: 18px;
+  min-height: 22px;
+}
+
+@media (max-width: 1100px) {
+  .scenario-card {
+    min-height: 0;
+    padding: 50px 18px 16px;
+  }
+
+  .scenario-card h3 {
+    font-size: 17px;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Motion: entrance, scroll reveal, hover and hero shimmer.
+   Content is only hidden once motion.js has started, so the site
+   still shows everything if scripts are blocked.
+   --------------------------------------------------------------- */
+@keyframes ee-rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ee-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ee-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes ee-sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(260%) skewX(-18deg); }
+}
+
+.site-header {
+  animation: ee-fade 500ms ease-out both;
+}
+
+.site-logo img {
+  transition: transform 220ms ease;
+}
+
+.brand:hover .site-logo img {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.site-logo-large {
+  animation: ee-float 4.5s ease-in-out infinite;
+}
+
+.scenario-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.scenario-hero::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  content: "";
+  pointer-events: none;
+  animation: ee-sheen 7s ease-in-out 1.2s infinite;
+}
+
+.motion-ready .ee-reveal {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+}
+
+.motion-ready .ee-reveal.ee-in {
+  animation: ee-rise 560ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--ee-delay, 0ms);
+}
+
+.scenario-card,
+.detail-panel,
+.choice-card,
+.source-link,
+.detail-accordion {
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.scenario-card:hover,
+.choice-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 46px rgba(22, 42, 70, 0.15);
+}
+
+.source-link:hover {
+  transform: translateX(3px);
+}
+
+.setup-link,
+.primary-action,
+.secondary-action {
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.primary-action:hover,
+.secondary-action:hover {
+  transform: translateY(-2px);
+}
+
+.detail-accordion[open] .detail-accordion-body {
+  animation: ee-rise 320ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .motion-ready .ee-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
