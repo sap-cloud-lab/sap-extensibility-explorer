@@ -4308,12 +4308,12 @@ SAP escalation request:
         ],
         "sources": [
             {
-                "label": "Source code repository: STO Mass Upload (ABAP + SAPUI5)",
-                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/sto-mass-upload"
-            },
-            {
                 "label": "Implementation notes: STO Mass Upload",
                 "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/sto-mass-upload.md"
+            },
+            {
+                "label": "Source code repository: STO Mass Upload (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/sto-mass-upload"
             },
             {
                 "label": "SAP Business Accelerator Hub: Stock Transport Order (I_StockTransportOrderTP)",
@@ -4392,12 +4392,12 @@ SAP escalation request:
         ],
         "sources": [
             {
-                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
-                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
-            },
-            {
                 "label": "Implementation notes: Asset Mass Change",
                 "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-change.md"
+            },
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
             },
             {
                 "label": "Shared asset platform: architecture and rebuild runbook",
@@ -4470,12 +4470,12 @@ SAP escalation request:
         ],
         "sources": [
             {
-                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
-                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
-            },
-            {
                 "label": "Implementation notes: Asset Mass Create",
                 "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-create.md"
+            },
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
             },
             {
                 "label": "Shared asset platform: architecture and rebuild runbook",
@@ -4549,12 +4549,12 @@ SAP escalation request:
         ],
         "sources": [
             {
-                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
-                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
-            },
-            {
                 "label": "Implementation notes: Asset Mass Retirement",
                 "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-retirement.md"
+            },
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
             },
             {
                 "label": "Shared asset platform: architecture and rebuild runbook",
@@ -4627,12 +4627,12 @@ SAP escalation request:
         ],
         "sources": [
             {
-                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
-                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
-            },
-            {
                 "label": "Implementation notes: Asset Mass Revaluation",
                 "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-revaluation.md"
+            },
+            {
+                "label": "Source code repository: Mass Processing of Assets (ABAP + SAPUI5)",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/developer-accelerators/source/mass-processing-of-assets"
             },
             {
                 "label": "Shared asset platform: architecture and rebuild runbook",
