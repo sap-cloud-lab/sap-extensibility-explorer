@@ -1,37 +1,37 @@
 /* Mass Processing of Assets - full width, no empty side space */
-.cfaAmp .sapMPageEnableScrolling { padding: 0; }
-.cfaAmpWrap { padding: 0.75rem 1rem 1.5rem 1rem; box-sizing: border-box; width: 100%; }
-.cfaAmpHead { padding-bottom: 0.5rem; }
-.cfaAmpSub { color: #5d6762; }
-.cfaAmpTiles { margin-left: -0.5rem !important; margin-right: -0.5rem !important; }
-.cfaAmpTiles .cfaTile { width: 100% !important; max-width: none; }
-.cfaAmpTiles .cfaTile.cfaTileSel { box-shadow: inset 0 0 0 2px #1F3864, 0 0 0 1px #1F3864; }
-.cfaAmpTiles .cfaTile.cfaTileSel .sapMGTHdrTxt { color: #1F3864; font-weight: 700; }
-.cfaAmpPanel > .sapMPanelContent { padding: 0.5rem 0.75rem; }
-.cfaAmpTiles .cfaKpi { width: 100% !important; max-width: none; height: 11rem; }
-.cfaAmpTiles .cfaKpi:hover { box-shadow: inset 0 0 0 1px #1F3864; }
-.cfaAmp .sapMPageHeader .sapMLnk { margin-right: 1rem; }
+.appAmp .sapMPageEnableScrolling { padding: 0; }
+.appAmpWrap { padding: 0.75rem 1rem 1.5rem 1rem; box-sizing: border-box; width: 100%; }
+.appAmpHead { padding-bottom: 0.5rem; }
+.appAmpSub { color: #5d6762; }
+.appAmpTiles { margin-left: -0.5rem !important; margin-right: -0.5rem !important; }
+.appAmpTiles .appTile { width: 100% !important; max-width: none; }
+.appAmpTiles .appTile.appTileSel { box-shadow: inset 0 0 0 2px #1F3864, 0 0 0 1px #1F3864; }
+.appAmpTiles .appTile.appTileSel .sapMGTHdrTxt { color: #1F3864; font-weight: 700; }
+.appAmpPanel > .sapMPanelContent { padding: 0.5rem 0.75rem; }
+.appAmpTiles .appKpi { width: 100% !important; max-width: none; height: 11rem; }
+.appAmpTiles .appKpi:hover { box-shadow: inset 0 0 0 1px #1F3864; }
+.appAmp .sapMPageHeader .sapMLnk { margin-right: 1rem; }
 /* scenario screen laid out like SAP Upload General Journal Entries */
-.cfaJeTop { background: #ffffff; padding: 1rem; box-sizing: border-box; border-radius: 0 0 1rem 1rem; box-shadow: 0 2px 4px rgba(0,0,0,.04); }
-.cfaJeBody { padding: 0.75rem 1rem 1rem 1rem; box-sizing: border-box; width: 100%; }
-.cfaJeBox { background: #ffffff; border-bottom: 1px solid #e5e5e5; flex: 1 0 auto; }
+.appJeTop { background: #ffffff; padding: 1rem; box-sizing: border-box; border-radius: 0 0 1rem 1rem; box-shadow: 0 2px 4px rgba(0,0,0,.04); }
+.appJeBody { padding: 0.75rem 1rem 1rem 1rem; box-sizing: border-box; width: 100%; }
+.appJeBox { background: #ffffff; border-bottom: 1px solid #e5e5e5; flex: 1 0 auto; }
 /* the uploads box grows to the footer whatever the screen height - no grey gap above the footer */
-.cfaAmpMain > section { display: flex; flex-direction: column; }
-.cfaAmpMain > section > .cfaJeBody { flex: 1 0 auto; padding-bottom: 0.5rem; }
-.cfaJeBody > .sapMFlexItem { flex: 1 0 auto; display: flex; flex-direction: column; }
+.appAmpMain > section { display: flex; flex-direction: column; }
+.appAmpMain > section > .appJeBody { flex: 1 0 auto; padding-bottom: 0.5rem; }
+.appJeBody > .sapMFlexItem { flex: 1 0 auto; display: flex; flex-direction: column; }
 /* v1.4.0 - start screen list fills the page */
-.cfaHubList { min-height: 0; background: #ffffff; }
+.appHubList { min-height: 0; background: #ffffff; }
 /* v1.4.0 - Download links sit on the same centre line as the file field */
-.cfaJeTop .cfaJeFile { margin-right: 1.25rem; }
-.cfaJeTop .sapUiFup { display: inline-flex; align-items: center; vertical-align: middle; }
-.cfaJeTop .cfaJeLinks { height: 2.25rem; }
-.cfaJeTop .cfaJeLinks .sapMLnk, .cfaJeTop .cfaJeLinks .sapMText { line-height: 2.25rem; vertical-align: middle; }
-.cfaJeTop .cfaJeSep { margin: 0 0.75rem; color: #89919a; }
+.appJeTop .appJeFile { margin-right: 1.25rem; }
+.appJeTop .sapUiFup { display: inline-flex; align-items: center; vertical-align: middle; }
+.appJeTop .appJeLinks { height: 2.25rem; }
+.appJeTop .appJeLinks .sapMLnk, .appJeTop .appJeLinks .sapMText { line-height: 2.25rem; vertical-align: middle; }
+.appJeTop .appJeSep { margin: 0 0.75rem; color: #89919a; }
 /* v1.4.0 - in the line editor only editable cells look like boxes; posted / locked cells read as plain text */
-.cfaAmp .sapUiTable .sapMInputBaseReadonly .sapMInputBaseContentWrapper { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
-.cfaAmp .sapUiTable .sapMInputBaseReadonly .sapMInputBaseInner { color: #556b82; }
+.appAmp .sapUiTable .sapMInputBaseReadonly .sapMInputBaseContentWrapper { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+.appAmp .sapUiTable .sapMInputBaseReadonly .sapMInputBaseInner { color: #556b82; }
 
 /* line editor: the filter/button bar sits exactly midway between the page title and the column headers (and between a message strip and the column headers) */
-.cfaFileTable { margin-top: 0.125rem; }
-.cfaFileTable .sapUiTableExt { padding-bottom: 0.875rem; }
-.cfaFileStrip { margin-bottom: 0.75rem; }
+.appFileTable { margin-top: 0.125rem; }
+.appFileTable .sapUiTableExt { padding-bottom: 0.875rem; }
+.appFileStrip { margin-bottom: 0.75rem; }

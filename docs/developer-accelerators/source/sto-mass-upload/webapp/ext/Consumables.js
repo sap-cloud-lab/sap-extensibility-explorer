@@ -15,7 +15,7 @@ sap.ui.define([
 	"sap/m/library",
 	"sap/ui/table/Table",
 	"sap/ui/table/Column",
-	"cfa/ihs/stoupl/ext/Api"
+	"massupload/sto/ext/Api"
 ], function (JSONModel, Dialog, Button, OverflowToolbar, ToolbarSpacer, SearchField, SegmentedButton, SegmentedButtonItem,
 	Text, ObjectStatus, MessageStrip, VBox, FlexItemData, mLib, Table, Column, Api) {
 	"use strict";

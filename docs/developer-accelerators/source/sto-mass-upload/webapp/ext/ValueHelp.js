@@ -17,7 +17,7 @@ sap.ui.define([
 	"sap/m/Table",
 	"sap/m/ObjectStatus",
 	"sap/m/OverflowToolbarLayoutData",
-	"cfa/ihs/stoupl/ext/Api"
+	"massupload/sto/ext/Api"
 ], function (JSONModel, TableSelectDialog, Column, ColumnListItem, Text, ListItem, Dialog, Button, OverflowToolbar, ToolbarSpacer,
 	SearchField, SegmentedButton, SegmentedButtonItem, Label, Input, Table, ObjectStatus, OTLD, Api) {
 	"use strict";
@@ -149,7 +149,7 @@ sap.ui.define([
 				var oItem = e.getParameter("listItem");
 				if (oItem) { fnPick(oItem.getBindingContext().getObject()); oDlg.close(); }
 			}
-		}).addStyleClass("cfaGrid");
+		}).addStyleClass("appGrid");
 		oDlg = new Dialog({
 			title: "Product", contentWidth: "72rem", contentHeight: "70%", resizable: true, draggable: true,
 			subHeader: new OverflowToolbar({
@@ -236,9 +236,9 @@ sap.ui.define([
 		suggest: function (oInput, sField, mCtx, sValue) {
 			var oCfg = cfg(sField);
 			if (!oCfg || !sValue) { return; }
-			var iMine = (oInput._cfaSeq = (oInput._cfaSeq || 0) + 1);
+			var iMine = (oInput._appSeq = (oInput._appSeq || 0) + 1);
 			read(oCfg, mCtx, sValue, 15).then(function (a) {
-				if (iMine !== oInput._cfaSeq) { return; }
+				if (iMine !== oInput._appSeq) { return; }
 				oInput.destroySuggestionItems();
 				a.forEach(function (r) {
 					oInput.addSuggestionItem(new ListItem({ key: r[oCfg.key], text: r[oCfg.key], additionalText: oCfg.text(r) || "" }));

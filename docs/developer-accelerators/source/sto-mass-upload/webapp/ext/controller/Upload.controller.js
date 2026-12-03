@@ -15,16 +15,16 @@ sap.ui.define([
 	"sap/m/Text",
 	"sap/m/ObjectStatus",
 	"sap/ui/core/format/DateFormat",
-	"cfa/ihs/stoupl/ext/Api",
-	"cfa/ihs/stoupl/ext/Messages",
+	"massupload/sto/ext/Api",
+	"massupload/sto/ext/Messages",
 	"sap/m/List",
 	"sap/m/StandardListItem",
-	"cfa/ihs/stoupl/ext/Consumables",
+	"massupload/sto/ext/Consumables",
 	"sap/m/GroupHeaderListItem",
 	"sap/m/HBox",
 	"sap/m/Label",
 	"sap/ui/core/Icon",
-	"cfa/ihs/stoupl/ext/Duplicates",
+	"massupload/sto/ext/Duplicates",
 	"sap/m/MessageStrip",
 	"sap/m/VariantItem"
 ], function (PageController, JSONModel, MessageBox, MessageToast, Popover, VBox, Link, Title, Dialog, Button,
@@ -102,7 +102,7 @@ sap.ui.define([
 		});
 	}
 
-	return PageController.extend("cfa.ihs.stoupl.ext.controller.Upload", {
+	return PageController.extend("massupload.sto.ext.controller.Upload", {
 
 		onInit: function () {
 			PageController.prototype.onInit.apply(this, arguments);
@@ -126,39 +126,39 @@ sap.ui.define([
 			}.bind(this);
 			fnWidth(); sap.ui.Device.resize.attachHandler(fnWidth);
 			// page layout as in Upload General Journal Entries: white upload band, grey body, table set in from the edges
-			if (!document.getElementById("cfaUplStyle")) {
+			if (!document.getElementById("appUplStyle")) {
 				var oStyle = document.createElement("style");
-				oStyle.id = "cfaUplStyle";
-				oStyle.textContent = ".cfaUplBand{background:var(--sapBaseColor,#fff);padding:1.25rem 1rem 1.75rem;box-sizing:border-box}" +
-					".cfaUplBody{padding:0.75rem 2rem 1rem;box-sizing:border-box}" +
-					".cfaUplToolbar.sapMTB{background:var(--sapBackgroundColor,#f5f6f7);border-bottom:none;padding-left:0;padding-right:0}" +
-					".cfaUplTable.sapMList{background:var(--sapList_Background,#fff);min-height:calc(100vh - 15.5rem)}" +
-					".cfaGrid .sapMListTblCell,.cfaGrid .sapMListTblHeaderCell,.cfaGrid .sapMListTblSelCol,.cfaGrid .sapMListTblHighlightCell+.sapMListTblSelCol" + "{border-right:1px solid var(--sapList_BorderColor,#e5e5e5)}" + ".cfaGrid .sapMListTblHeaderCell{border-bottom:1px solid var(--sapList_HeaderBorderColor,#a8b2bd)}";
-				oStyle.textContent += ".cfaStatusChips .sapMSegBBtn{padding:0 0.75rem}" +
-					".cfaUplHeadId{font-weight:normal}" +
-					".cfaStatusChips{max-width:44rem}.cfaFup{max-width:100%}.sapMListTblSubCntRow:has(> .sapMListTblSubCntVal > :is(.sapMText:empty,.sapUiHiddenPlaceholder):only-child){display:none}.sapMListTblSubCntRow:has(.cfaDupSlot):not(:has(.sapMObjStatus)):not(:has(.cfaDupBtn)){display:none}tr.sapMListTblSubRow:has(.sapMListTblSubCnt > .sapMListTblSubCntRow:only-child .cfaDupSlot):not(:has(.sapMObjStatus)):not(:has(.cfaDupBtn)){display:none}.cfaFup .sapUiFup{display:inline-flex;align-items:center}" +
-					"@media (max-width:699px){.cfaUplBody{padding:0.5rem 0.75rem 1rem}.cfaUplBand{padding:1rem 0.75rem 1.25rem}.cfaFupLink{margin-top:0.5rem}}" +
-					"@media (max-width:1023px),(max-height:699px){.cfaUplBand{padding:0.5rem 0.75rem}.cfaUplBody{padding:0 0.75rem 0.5rem}.cfaChipRow{margin-top:0.25rem!important;margin-bottom:0.5rem!important}.cfaUplTable.sapMList{min-height:0}.cfaFupLink{margin-top:0}}" +
-					".sapMLIB.cfaUplHead:not(.sapMLIBSelected){background:var(--sapList_AlternatingBackground,#f7f8f9)}" +
-					".sapMLIB.cfaUplHead:not(.sapMLIBSelected):hover{background:var(--sapList_Hover_Background,#eaecee)}" +
-					".cfaIndent{margin-left:1.75rem}" +
-					".cfaKpi{background:var(--sapBackgroundColor,#f5f6f7);border-radius:0.5rem;padding:0.5rem 0.875rem;min-width:6.5rem;margin-right:0.5rem}" +
-					".cfaKpi .sapMTitle{font-size:1.5rem}" +
+				oStyle.id = "appUplStyle";
+				oStyle.textContent = ".appUplBand{background:var(--sapBaseColor,#fff);padding:1.25rem 1rem 1.75rem;box-sizing:border-box}" +
+					".appUplBody{padding:0.75rem 2rem 1rem;box-sizing:border-box}" +
+					".appUplToolbar.sapMTB{background:var(--sapBackgroundColor,#f5f6f7);border-bottom:none;padding-left:0;padding-right:0}" +
+					".appUplTable.sapMList{background:var(--sapList_Background,#fff);min-height:calc(100vh - 15.5rem)}" +
+					".appGrid .sapMListTblCell,.appGrid .sapMListTblHeaderCell,.appGrid .sapMListTblSelCol,.appGrid .sapMListTblHighlightCell+.sapMListTblSelCol" + "{border-right:1px solid var(--sapList_BorderColor,#e5e5e5)}" + ".appGrid .sapMListTblHeaderCell{border-bottom:1px solid var(--sapList_HeaderBorderColor,#a8b2bd)}";
+				oStyle.textContent += ".appStatusChips .sapMSegBBtn{padding:0 0.75rem}" +
+					".appUplHeadId{font-weight:normal}" +
+					".appStatusChips{max-width:44rem}.appFup{max-width:100%}.sapMListTblSubCntRow:has(> .sapMListTblSubCntVal > :is(.sapMText:empty,.sapUiHiddenPlaceholder):only-child){display:none}.sapMListTblSubCntRow:has(.appDupSlot):not(:has(.sapMObjStatus)):not(:has(.appDupBtn)){display:none}tr.sapMListTblSubRow:has(.sapMListTblSubCnt > .sapMListTblSubCntRow:only-child .appDupSlot):not(:has(.sapMObjStatus)):not(:has(.appDupBtn)){display:none}.appFup .sapUiFup{display:inline-flex;align-items:center}" +
+					"@media (max-width:699px){.appUplBody{padding:0.5rem 0.75rem 1rem}.appUplBand{padding:1rem 0.75rem 1.25rem}.appFupLink{margin-top:0.5rem}}" +
+					"@media (max-width:1023px),(max-height:699px){.appUplBand{padding:0.5rem 0.75rem}.appUplBody{padding:0 0.75rem 0.5rem}.appChipRow{margin-top:0.25rem!important;margin-bottom:0.5rem!important}.appUplTable.sapMList{min-height:0}.appFupLink{margin-top:0}}" +
+					".sapMLIB.appUplHead:not(.sapMLIBSelected){background:var(--sapList_AlternatingBackground,#f7f8f9)}" +
+					".sapMLIB.appUplHead:not(.sapMLIBSelected):hover{background:var(--sapList_Hover_Background,#eaecee)}" +
+					".appIndent{margin-left:1.75rem}" +
+					".appKpi{background:var(--sapBackgroundColor,#f5f6f7);border-radius:0.5rem;padding:0.5rem 0.875rem;min-width:6.5rem;margin-right:0.5rem}" +
+					".appKpi .sapMTitle{font-size:1.5rem}" +
 					// the duplicate flag: a bare orange icon (with the count on upload rows), no button box
-					".cfaDupBtn.sapMBtn{height:1.5rem;padding:0}" +
-					".cfaDupBtn .sapMBtnInner,.cfaDupBtn:hover .sapMBtnInner,.cfaDupBtn .sapMBtnInner.sapMBtnActive{background:transparent!important;border:none!important;box-shadow:none!important;height:1.5rem;min-width:0!important;padding:0!important}" +
-					".cfaDupBtn .sapMBtnInner.sapMBtnIconFirst.sapMBtnText{padding-left:0!important}" +
-					".cfaDupBtn .sapMBtnIcon{color:var(--sapCriticalElementColor,#e76500)!important;line-height:1.5rem;margin-left:0;width:1.125rem}" +
-					".cfaDupBtn .sapMBtnContent{color:var(--sapCriticalTextColor,#e76500)!important;line-height:1.5rem;padding-left:0.25rem}" +
-					".cfaDupBtn:hover .sapMBtnIcon,.cfaDupBtn:hover .sapMBtnContent{opacity:0.7}" +
-					".cfaNoWrap .sapMObjStatusWrapper,.cfaNoWrap .sapMObjStatusText,.cfaNoWrap.sapMObjStatus{white-space:nowrap}.cfaNoWrap .cfaDupBtn{flex-shrink:0}" +
-					".cfaDupSlot{flex-shrink:0}.cfaDupSlot:not(:has(.cfaDupBtn)){display:none}.cfaDupSlot .cfaDupBtn{margin-right:0.5rem}" +
-					".cfaAppBox{border:1px solid var(--sapInformationBorderColor,#0070f2);background:var(--sapInformationBackgroundColor,#f5faff);border-radius:0.5rem;padding:0 0.25rem 0 0.625rem;height:2rem}" +
-					".cfaAppBox .sapMLabel{font-size:0.75rem;color:var(--sapContent_LabelColor,#556b82);margin-right:0.25rem}" +
-					".cfaAppBox .sapMBtn{height:2rem;padding:0}.cfaAppBox .sapMBtnInner{height:1.75rem}" +
-					".cfaAppBox .cfaAppSep{width:1px;height:1.125rem;background:var(--sapList_BorderColor,#d9d9d9);margin:0 0.125rem}" +
-					".cfaDupCard{padding:0.5rem 0;border-bottom:1px solid var(--sapList_BorderColor,#e5e5e5)}" +
-					".cfaDupNote{color:var(--sapContent_LabelColor,#556b82);font-size:0.875rem}";
+					".appDupBtn.sapMBtn{height:1.5rem;padding:0}" +
+					".appDupBtn .sapMBtnInner,.appDupBtn:hover .sapMBtnInner,.appDupBtn .sapMBtnInner.sapMBtnActive{background:transparent!important;border:none!important;box-shadow:none!important;height:1.5rem;min-width:0!important;padding:0!important}" +
+					".appDupBtn .sapMBtnInner.sapMBtnIconFirst.sapMBtnText{padding-left:0!important}" +
+					".appDupBtn .sapMBtnIcon{color:var(--sapCriticalElementColor,#e76500)!important;line-height:1.5rem;margin-left:0;width:1.125rem}" +
+					".appDupBtn .sapMBtnContent{color:var(--sapCriticalTextColor,#e76500)!important;line-height:1.5rem;padding-left:0.25rem}" +
+					".appDupBtn:hover .sapMBtnIcon,.appDupBtn:hover .sapMBtnContent{opacity:0.7}" +
+					".appNoWrap .sapMObjStatusWrapper,.appNoWrap .sapMObjStatusText,.appNoWrap.sapMObjStatus{white-space:nowrap}.appNoWrap .appDupBtn{flex-shrink:0}" +
+					".appDupSlot{flex-shrink:0}.appDupSlot:not(:has(.appDupBtn)){display:none}.appDupSlot .appDupBtn{margin-right:0.5rem}" +
+					".appAppBox{border:1px solid var(--sapInformationBorderColor,#0070f2);background:var(--sapInformationBackgroundColor,#f5faff);border-radius:0.5rem;padding:0 0.25rem 0 0.625rem;height:2rem}" +
+					".appAppBox .sapMLabel{font-size:0.75rem;color:var(--sapContent_LabelColor,#556b82);margin-right:0.25rem}" +
+					".appAppBox .sapMBtn{height:2rem;padding:0}.appAppBox .sapMBtnInner{height:1.75rem}" +
+					".appAppBox .appAppSep{width:1px;height:1.125rem;background:var(--sapList_BorderColor,#d9d9d9);margin:0 0.125rem}" +
+					".appDupCard{padding:0.5rem 0;border-bottom:1px solid var(--sapList_BorderColor,#e5e5e5)}" +
+					".appDupNote{color:var(--sapContent_LabelColor,#556b82);font-size:0.875rem}";
 				document.head.appendChild(oStyle);
 			}
 			// one row per upload with its STOs underneath, all open (click an upload row to fold it)
@@ -170,7 +170,7 @@ sap.ui.define([
 			this._fnRow = function (sId, oCtx) {
 				if (!oCtx.getProperty("isHeader")) {
 					var oRow = oTpl.clone(sId);
-					oRow.getCells()[0].addStyleClass("cfaIndent");
+					oRow.getCells()[0].addStyleClass("appIndent");
 					return oRow;
 				}
 				return new ColumnListItem(sId, {
@@ -185,10 +185,10 @@ sap.ui.define([
 						new HBox({ alignItems: "Center", items: [
 							new Icon({ src: "{= ${ui>open} ? 'sap-icon://navigation-down-arrow' : 'sap-icon://navigation-right-arrow' }" })
 								.addStyleClass("sapUiTinyMarginEnd"),
-							new Text({ text: "{ui>tempId}", wrapping: false }).addStyleClass("cfaUplHeadId")
+							new Text({ text: "{ui>tempId}", wrapping: false }).addStyleClass("appUplHeadId")
 						] }),
 						new Text({ text: "{ui>stoText}" }),
-						new ObjectStatus({ text: "{ui>statusText}", state: "{ui>state}", icon: "{ui>icon}" }).addStyleClass("cfaNoWrap"),
+						new ObjectStatus({ text: "{ui>statusText}", state: "{ui>state}", icon: "{ui>icon}" }).addStyleClass("appNoWrap"),
 						new Text({ text: "{ui>sto}" }),
 						new Text({ text: "{ui>orderType}" }),
 						new Text({ text: "{ui>plants}" }),
@@ -202,9 +202,9 @@ sap.ui.define([
 							press: function (oEvent) {
 								var oS = oEvent.getSource(), o = oS.getBindingContext("ui").getObject();
 								if (o.nMsg) { that._runMessages(o.runUuid, o.tempId); } else { that._dupHeadPress(o.runUuid, oS); }
-							} }).addStyleClass("cfaNoWrap")
+							} }).addStyleClass("appNoWrap")
 					]
-				}).addStyleClass("cfaUplHead");
+				}).addStyleClass("appUplHead");
 			};
 			this._bindRows();
 			this._vmInit();
@@ -353,11 +353,11 @@ sap.ui.define([
 						new Text({ text: it.text }).addStyleClass("sapUiTinyMarginTop"),
 						new Link({ text: "Open " + oOther.tempId, press: function () { oPop.close(); that._openSto(oOther); } })
 							.addStyleClass("sapUiTinyMarginTop")
-					] }).addStyleClass("cfaDupCard"));
+					] }).addStyleClass("appDupCard"));
 				});
 			});
 			aContent.push(new Text({ text: "Warning only - nothing is blocked. Delete the STO you don't need, or keep both if both orders are wanted." })
-				.addStyleClass("sapUiSmallMarginTop cfaDupNote"));
+				.addStyleClass("sapUiSmallMarginTop appDupNote"));
 			var oPop = new Popover({
 				title: "Possible duplicate",
 				icon: "sap-icon://duplicate",
@@ -536,7 +536,7 @@ sap.ui.define([
 			if (!this._pPers) {
 				var oComp = this.getAppComponent();
 				this._pPers = sap.ushell.Container.getServiceAsync("PersonalizationV2").then(function (s) {
-					return s.getPersonalizer({ container: "cfa.ihs.stoupl.views", item: "uploadList" },
+					return s.getPersonalizer({ container: "massupload.sto.views", item: "uploadList" },
 						{ keyCategory: s.KeyCategory.FIXED_KEY, writeFrequency: s.WriteFrequency.LOW, clientStorageAllowed: true }, oComp);
 				});
 			}
@@ -678,7 +678,7 @@ sap.ui.define([
 		   not read on upload). Delivery address columns L-S are hidden while the address is switched off. */
 		_xlsx: function (aStos) {
 			return new Promise(function (resolve, reject) {
-				sap.ui.require(["cfa/ihs/stoupl/template/Template", "sap/ui/thirdparty/jszip"], function (T, JSZip) {
+				sap.ui.require(["massupload/sto/template/Template", "sap/ui/thirdparty/jszip"], function (T, JSZip) {
 					try {
 						var z = new JSZip(T.base64, { base64: true });
 						var sst = z.file("xl/sharedStrings.xml").asText();
@@ -1061,7 +1061,7 @@ sap.ui.define([
 			var nLines = aSel.reduce(function (n, s) { return n + s.items.filter(function (l) { return l.Status !== "P"; }).length; }, 0);
 			var aPlants = Array.from(new Set(aSel.map(function (s) { return s.plants; }).join(", ").split(", ").filter(Boolean))).sort();
 			var fnKpi = function (sLabel, v) {
-				return new VBox({ items: [new Label({ text: sLabel }), new Title({ text: String(v), level: "H3" })] }).addStyleClass("cfaKpi");
+				return new VBox({ items: [new Label({ text: sLabel }), new Title({ text: String(v), level: "H3" })] }).addStyleClass("appKpi");
 			};
 			var aContent = [];
 			if (aWarn && aWarn.length) {
@@ -1151,7 +1151,7 @@ sap.ui.define([
 				["Order Type", "orderType"], ["Receiving Plant", "plants"], ["Lines", "lines"], ["Uploaded By", "userName"], ["User ID", "userId"],
 				["Uploaded At", "uploadedAt"], ["Message", "message"]].map(function (c) { return { label: c[0], property: c[1], type: "string" }; });
 			sap.ui.require(["sap/ui/export/Spreadsheet"], function (Spreadsheet) {
-				var oSheet = new Spreadsheet({ workbook: { columns: aCols }, dataSource: aRows, fileName: "IHS STO uploads.xlsx", worker: false });
+				var oSheet = new Spreadsheet({ workbook: { columns: aCols }, dataSource: aRows, fileName: "STO uploads.xlsx", worker: false });
 				oSheet.build().finally(function () { oSheet.destroy(); });
 			});
 		},

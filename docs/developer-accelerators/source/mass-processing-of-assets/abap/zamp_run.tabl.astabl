@@ -1,0 +1,30 @@
+@EndUserText.label : 'Asset mass processing - upload'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zamp_run {
+
+  key client            : abap.clnt not null;
+  key run_uuid          : sysuuid_x16 not null;
+  process               : abap.char(10);
+  run_id                : abap.char(30);
+  file_name             : abap.char(255);
+  mime_type             : abap.char(128);
+  attachment            : abap.rawstring(0);
+  status                : abap.char(1);
+  total_lines           : abap.int4;
+  ok_lines              : abap.int4;
+  warning_lines         : abap.int4;
+  error_lines           : abap.int4;
+  posted_lines          : abap.int4;
+  failed_lines          : abap.int4;
+  fields_used           : abap.string(0);
+  simulated_at          : abap.utclong;
+  created_by            : abp_creation_user;
+  created_at            : abp_creation_tstmpl;
+  last_changed_by       : abp_lastchange_user;
+  last_changed_at       : abp_lastchange_tstmpl;
+  local_last_changed_at : abp_locinst_lastchange_tstmpl;
+
+}

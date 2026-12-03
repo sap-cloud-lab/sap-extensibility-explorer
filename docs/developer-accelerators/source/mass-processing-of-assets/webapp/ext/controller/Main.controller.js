@@ -2,8 +2,8 @@ sap.ui.define([
   "sap/ui/core/mvc/Controller", "sap/ui/model/json/JSONModel", "sap/m/MessageToast", "sap/m/MessageBox",
   "sap/m/VBox", "sap/m/Title", "sap/m/CheckBox", "sap/m/Dialog", "sap/m/Button", "sap/m/Label", "sap/m/Input", "sap/m/Text",
   "sap/m/List", "sap/m/StandardListItem", "sap/m/Popover", "sap/m/BusyDialog", "sap/ui/layout/form/SimpleForm", "sap/m/ObjectStatus",
-  "cfa/asset/mass/ext/Fields", "cfa/asset/mass/ext/Xlsx", "cfa/asset/mass/ext/Api",
-  "sap/m/ProgressIndicator", "sap/m/Link", "sap/ui/table/Column", "sap/m/DatePicker", "cfa/asset/mass/ext/Messages"
+  "massupload/assets/ext/Fields", "massupload/assets/ext/Xlsx", "massupload/assets/ext/Api",
+  "sap/m/ProgressIndicator", "sap/m/Link", "sap/ui/table/Column", "sap/m/DatePicker", "massupload/assets/ext/Messages"
 ], function (Controller, JSONModel, MessageToast, MessageBox, VBox, Title, CheckBox, Dialog, Button, Label, Input, Text,
   List, StandardListItem, Popover, BusyDialog, SimpleForm, ObjectStatus, Fields, Xlsx, Api, ProgressIndicator, Link, UiColumn, DatePicker, Messages) {
   "use strict";
@@ -68,7 +68,7 @@ sap.ui.define([
   }
   function normBool(v) { var s = String(v || "").trim().toUpperCase(); return ["X", "Y", "YES", "TRUE", "1"].indexOf(s) >= 0 ? "X" : ""; }
 
-  return Controller.extend("cfa.asset.mass.ext.controller.Main", {
+  return Controller.extend("massupload.assets.ext.controller.Main", {
 
     onInit: function () {
       // dates at midday so a user time zone in SAP that differs from the browser never shifts them by a day
@@ -177,7 +177,7 @@ sap.ui.define([
     },
 
     // ================================================================ fields picker
-    _prefKey: function () { return "cfa.amp.fields." + this._proc; },
+    _prefKey: function () { return "massupload.assets.fields." + this._proc; },
     _loadFieldPrefs: function () {
       var saved = null;
       try { saved = JSON.parse(window.localStorage.getItem(this._prefKey()) || "null"); } catch (e) { saved = null; }
@@ -355,7 +355,7 @@ sap.ui.define([
     _sheet: function (cols, rows, extraCols) {
       var def = this._def, map = this._map;
       var all = cols.concat(extraCols || []);
-      var title = [{ v: def.title + " · CFA · " + new Date().toLocaleString("en-AU") + " · do not change row 4", s: 1 }];
+      var title = [{ v: def.title + " · " + new Date().toLocaleString("en-AU") + " · do not change row 4", s: 1 }];
       var r2 = all.map(function (c) { return { v: c.g === "key" ? "Asset" : (Fields.G[c.g] || c.g || ""), s: 2 }; });
       var r3 = all.map(function (c) { return { v: c.l + (c.r ? " *" : ""), s: /^~/.test(c.k) ? 6 : c.r ? 7 : 3 }; });
       var r4 = all.map(function (c) { return { v: c.k, s: 4 }; });

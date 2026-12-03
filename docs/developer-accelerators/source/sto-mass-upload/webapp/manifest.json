@@ -1,7 +1,7 @@
 {
   "_version": "1.60.0",
   "sap.app": {
-    "id": "cfa.ihs.stoupl",
+    "id": "massupload.sto",
     "type": "application",
     "i18n": "i18n/i18n.properties",
     "title": "{{appTitle}}",
@@ -11,7 +11,7 @@
     },
     "dataSources": {
       "mainService": {
-        "uri": "/sap/opu/odata4/sap/zui_cfa_stoupl_o4/srvd/sap/zui_cfa_stoupl/0001/",
+        "uri": "/sap/opu/odata4/sap/zui_stoupl_o4/srvd/sap/zui_stoupl/0001/",
         "type": "OData",
         "settings": {
           "odataVersion": "4.0"
@@ -20,8 +20,8 @@
     },
     "crossNavigation": {
       "inbounds": {
-        "ZCFAIHSSTO-upload": {
-          "semanticObject": "ZCFAIHSSTO",
+        "ZSTOMassUpload-upload": {
+          "semanticObject": "ZSTOMassUpload",
           "action": "upload",
           "title": "{{tileTitle}}",
           "subTitle": "{{tileSubtitle}}",
@@ -72,7 +72,7 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "cfa.ihs.stoupl.i18n.i18n"
+          "bundleName": "massupload.sto.i18n.i18n"
         }
       },
       "": {
@@ -146,7 +146,7 @@
           "name": "sap.fe.core.fpm",
           "options": {
             "settings": {
-              "viewName": "cfa.ihs.stoupl.ext.view.Upload",
+              "viewName": "massupload.sto.ext.view.Upload",
               "contextPath": "/UploadRun"
             }
           }
@@ -157,7 +157,7 @@
           "name": "sap.fe.core.fpm",
           "options": {
             "settings": {
-              "viewName": "cfa.ihs.stoupl.ext.view.StoEdit",
+              "viewName": "massupload.sto.ext.view.StoEdit",
               "contextPath": "/UploadRun"
             }
           }

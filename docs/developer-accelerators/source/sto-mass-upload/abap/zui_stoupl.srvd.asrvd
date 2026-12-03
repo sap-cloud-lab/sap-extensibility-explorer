@@ -1,0 +1,16 @@
+@EndUserText.label: 'STO mass upload'
+define service ZUI_STOUPL {
+  expose ZC_STOUplRun   as UploadRun;
+  expose ZC_STOUplItem  as UploadLine;
+  expose ZC_STOUplPGMap as PlantPurchasingGroup;
+  expose ZC_STOUplUploader as Uploader;
+  expose ZC_STOUplMsg as UploadMessage;
+  expose ZI_STOUPL_VhProd    as ProductVH;
+  expose ZI_STOUPL_VhPlant   as PlantVH;
+  expose ZI_STOUPL_VhPurGrp  as PurchasingGroupVH;
+  expose ZI_STOUPL_VhCostCtr as CostCenterVH;
+  expose ZI_STOUPL_VhWbs     as WBSElementVH;
+  expose ZI_STOUPL_VhGlAcct  as GLAccountVH;
+  expose ZI_STOUPL_VhAddr    as DeliveryAddressVH;
+  expose ZI_STOUPL_VhRegion  as RegionVH;
+}

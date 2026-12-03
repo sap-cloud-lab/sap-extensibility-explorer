@@ -4,10 +4,10 @@ sap.ui.define([
 	"sap/m/MessageBox",
 	"sap/m/MessageToast",
 	"sap/ui/core/format/DateFormat",
-	"cfa/ihs/stoupl/ext/Api",
-	"cfa/ihs/stoupl/ext/Messages",
-	"cfa/ihs/stoupl/ext/controller/Upload.controller",
-	"cfa/ihs/stoupl/ext/ValueHelp",
+	"massupload/sto/ext/Api",
+	"massupload/sto/ext/Messages",
+	"massupload/sto/ext/controller/Upload.controller",
+	"massupload/sto/ext/ValueHelp",
 	"sap/m/Dialog",
 	"sap/m/Input",
 	"sap/m/Label",
@@ -39,24 +39,24 @@ sap.ui.define([
 	var ALPHA = ["CostCenter", "GLAccount"];
 	function pad(n, l) { n = String(n || ""); while (n.length < l) { n = "0" + n; } return n; }
 
-	return PageController.extend("cfa.ihs.stoupl.ext.controller.StoEdit", {
+	return PageController.extend("massupload.sto.ext.controller.StoEdit", {
 
 		onInit: function () {
 			PageController.prototype.onInit.apply(this, arguments);
 			// column lines on the items table (same rule as the upload list)
-			if (!document.getElementById("cfaGridStyle")) {
+			if (!document.getElementById("appGridStyle")) {
 				var oGs = document.createElement("style");
-				oGs.id = "cfaGridStyle";
-				oGs.textContent = ".cfaGrid .sapMListTblCell,.cfaGrid .sapMListTblHeaderCell,.cfaGrid .sapMListTblSelCol,.cfaGrid .sapMListTblHighlightCell+.sapMListTblSelCol" + "{border-right:1px solid var(--sapList_BorderColor,#e5e5e5)}" + ".cfaGrid .sapMListTblHeaderCell{border-bottom:1px solid var(--sapList_HeaderBorderColor,#a8b2bd)}";
+				oGs.id = "appGridStyle";
+				oGs.textContent = ".appGrid .sapMListTblCell,.appGrid .sapMListTblHeaderCell,.appGrid .sapMListTblSelCol,.appGrid .sapMListTblHighlightCell+.sapMListTblSelCol" + "{border-right:1px solid var(--sapList_BorderColor,#e5e5e5)}" + ".appGrid .sapMListTblHeaderCell{border-bottom:1px solid var(--sapList_HeaderBorderColor,#a8b2bd)}";
 				document.head.appendChild(oGs);
 			}
 			// title row wraps on phones instead of squeezing the title and the total
-			if (!document.getElementById("cfaEditStyle")) {
+			if (!document.getElementById("appEditStyle")) {
 				var oEs = document.createElement("style");
-				oEs.id = "cfaEditStyle";
-				oEs.textContent = ".cfaEditHead{min-height:3.5rem;padding:0.25rem 0;gap:0.25rem 0.75rem}.cfaEditHead .sapMTitle{line-height:1.4}" +
-					".cfaEditQty{margin-left:auto;color:var(--sapContent_LabelColor,#556b82)}" +
-					"@media (max-width:899px){.cfaEditHint{display:none!important}}" +
+				oEs.id = "appEditStyle";
+				oEs.textContent = ".appEditHead{min-height:3.5rem;padding:0.25rem 0;gap:0.25rem 0.75rem}.appEditHead .sapMTitle{line-height:1.4}" +
+					".appEditQty{margin-left:auto;color:var(--sapContent_LabelColor,#556b82)}" +
+					"@media (max-width:899px){.appEditHint{display:none!important}}" +
 					".sapMListTblSubCntRow:has(> .sapMListTblSubCntVal > :is(.sapMText:empty,.sapUiHiddenPlaceholder):only-child){display:none}";
 				document.head.appendChild(oEs);
 			}
@@ -343,8 +343,8 @@ sap.ui.define([
 				}).addStyleClass("sapUiSmallMarginBottom"));
 			}
 			ADDR.forEach(function (a) {
-				aContent.push(new sap.m.Label({ text: a[1], labelFor: "cfaAdr" + a[0] }));
-				var oInp = new sap.m.Input("cfaAdr" + a[0], { value: "{/" + a[0] + "}", maxLength: a[2], editable: bEdit });
+				aContent.push(new sap.m.Label({ text: a[1], labelFor: "appAdr" + a[0] }));
+				var oInp = new sap.m.Input("appAdr" + a[0], { value: "{/" + a[0] + "}", maxLength: a[2], editable: bEdit });
 				if (a[0] === "DeliveryRegion" && bEdit) {
 					oInp.setShowValueHelp(true);
 					oInp.attachValueHelpRequest(function () {

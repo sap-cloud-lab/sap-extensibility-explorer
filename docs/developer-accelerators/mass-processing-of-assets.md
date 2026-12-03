@@ -1,122 +1,380 @@
-# Mass Processing of Assets — shared platform (Change, Create, Retirement, Revaluation)
+# Mass Processing of Assets — Technical Design and Implementation Guide (shared platform)
 
-**Lane:** Developer extensibility (ABAP Cloud, RAP, SAPUI5) · **Product:** SAP S/4HANA Cloud Public Edition · **Status:** built and tested in the reference development tenant, transport open
+This page holds the full technical design, build steps, source code and support notes for the Mass Processing of Assets app. One app covers four scenarios: Change, Create, Retirement and Revaluation. Each scenario also has its own page with its rules, demo and test script.
 
-**Code:** [`source/mass-processing-of-assets`](source/mass-processing-of-assets) — 19 ABAP objects in `abap/`, the SAPUI5 front end in `webapp/`, the object list in [`OBJECTS.md`](source/mass-processing-of-assets/OBJECTS.md).
+Prepared Date: 2026-12-03
+System Context: SAP S/4HANA Cloud Public Edition, ABAP Cloud developer extensibility (RAP) and SAPUI5
+Primary Solution Objects: ZR_AMPRUN, ZCL_AMP_CHECK, ZUI_AMP_O4, BSP ZAMP
+Source Code: [`source/mass-processing-of-assets`](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets)
 
-One app, four scenarios. Each scenario has its own tile and its own page on the Explorer:
-
-| Scenario | SAP API it posts through | Explorer page |
+| Scenario | Posts through | Page |
 |---|---|---|
-| Asset Mass Change | `API_FIXEDASSET` → `FixedAsset(...)/Change` | [asset-mass-change.md](asset-mass-change.md) |
+| Asset Mass Change | `API_FIXEDASSET` → `FixedAsset(...)/SAP__self.Change` | [asset-mass-change.md](asset-mass-change.md) |
 | Asset Mass Create | `API_FIXEDASSET` → `CreateMasterFixedAsset` / `CreateFixedAsset` | [asset-mass-create.md](asset-mass-create.md) |
-| Asset Mass Retirement | `API_FIXEDASSETRETIREMENT` → `FixedAssetRetirement/Post` | [asset-mass-retirement.md](asset-mass-retirement.md) |
-| Asset Mass Revaluation | `API_FIXEDASSETREVALUATION` → `FixedAssetRevaluation/Post` | [asset-mass-revaluation.md](asset-mass-revaluation.md) |
+| Asset Mass Retirement | `API_FIXEDASSETRETIREMENT` → `FixedAssetRetirement/SAP__self.Post` | [asset-mass-retirement.md](asset-mass-retirement.md) |
+| Asset Mass Revaluation | `API_FIXEDASSETREVALUATION` → `FixedAssetRevaluation/SAP__self.Post` | [asset-mass-revaluation.md](asset-mass-revaluation.md) |
 
----
+# 1. Executive Summary
 
-## 1. Why one platform
+SAP S/4HANA Cloud Public Edition has no mass change for fixed asset master data and no business-run mass upload for retirements and revaluations that can be checked and corrected before posting. The usual answers are a CPI / SFTP pipeline or a side-by-side BTP app, both needing integration users, monitoring and a second support team.
 
-SAP S/4HANA Cloud Public Edition has no Mass Change for asset master data and no general mass upload for retirements and revaluations that a finance user can run, check and correct before posting. The usual answers are a CPI / SFTP pipeline or a side-by-side BTP app, both of which need integration users, monitoring and a second team to support them.
+Mass Processing of Assets keeps everything on-stack. Users upload an Excel file (or download current asset data for Change), the app checks every line against SAP's released CDS views, and then sends each line to SAP's released asset APIs as the logged-in user. The journal entry or asset number and SAP's messages come back on every line. Failed lines are corrected in the app and posted again.
 
-This platform keeps everything on-stack:
+# 2. Business Requirement and Problem Statement
 
-- one RAP business object stores every upload, line and message;
-- one check class (`ZCL_CFA_AMP_CHECK`) validates each line against released CDS views before anything is sent;
-- the browser posts each line through SAP's **released A2X OData APIs** as the logged-in user, so SAP's own checks, authorisations and change documents apply;
-- the result (journal entry or asset number, and SAP's messages) is written back to the line.
-
-## 2. Flow
-
-```
-Start screen (KPI tiles: lines waiting, errors, posted, per scenario)
-   │
-   ├─ Download Asset Data (Change only): pick assets + fields → prefilled Excel
-   ├─ Download Template (all): only the fields chosen, required ones marked
-   ▼
-Upload .xlsx ──► UploadRun + UploadLine (RAP, ZR_CFA_AMPRUN)
-   ▼
-Save and Simulate ──► action simulate → ZCL_CFA_AMP_CHECK=>run
-   │   dates, numbers, company code, asset exists / not duplicated, class,
-   │   cost centre / profit centre valid on the date, plant, location,
-   │   functional area, segment, WBS, supplier, country, currency,
-   │   scenario rules (see each scenario page)
-   ▼
-Lines: Ready / Error / Changed-Posted / Failed  (edit in place, add or delete lines)
-   ▼
-Change in SAP / Post ──► browser → A2X API per line (CSRF token, If-Match *)
-   ▼
-action recordResult ──► status, document number, SAP messages on the line
-```
-
-## 3. Architecture
-
-| Layer | Objects |
+| Requirement | Status |
 |---|---|
-| Tables | `ZCFA_AMP_RUN` (upload), `ZCFA_AMP_ITM` (line; payload stored as key/value text), `ZCFA_AMP_MSG` (messages) |
-| Interface views | `ZR_CFA_AMPRUN`, `ZR_CFA_AMPITEM`, `ZR_CFA_AMPMSG` |
-| Projection views | `ZC_CFA_AMPRUN`, `ZC_CFA_AMPITEM`, `ZC_CFA_AMPMSG` |
-| Helper views | `ZI_CFA_AMP_VH` (one value-help entity, `Kind` = BUKRS, ANLKL, ANLN1, KOSTL, PRCTR, WERKS, STORT, FKBER), `ZI_CFA_AMP_ASSETDL` (asset data download with key-date parameter) |
-| Action parameter | `ZD_CFA_AMP_RESULT` (Status, ResultDocument, Messages) |
-| Behaviour | `ZR_CFA_AMPRUN` / `ZC_CFA_AMPRUN`, class `ZBP_R_CFA_AMPRUN` — actions `simulate`, `recount`, `recordResult`; determinations `setRunId`, `resetStatus` |
-| Checks | `ZCL_CFA_AMP_CHECK` (798 lines) |
-| Service | `ZUI_CFA_AMP` (definition), `ZUI_CFA_AMP_O4` (binding, OData V4 UI) |
-| Front end | BSP `ZCFA_AMP` (SAPUI5 freestyle): `ext/Api.js` (services and SAP APIs), `ext/Fields.js` (field catalogue per scenario), `ext/Xlsx.js`, `ext/Messages.js`, `ext/controller/Main.controller.js` |
-| Launchpad | 5 app descriptors (`ZCFA_AMP_UI5R`, `ZCFA_AMP_2…5_UI5R`), IAM apps `ZCFA_AMP_EXT`, `…_CRT_EXT`, `…_RET_EXT`, `…_REV_EXT`, catalogs `ZCFA_AMP_BC_0001`–`0004` |
+| Change many asset masters, only the chosen fields, time-dependent | Delivered (Change) |
+| Create many assets and sub-numbers | Delivered (Create) |
+| Post many retirements (with / without revenue, complete / partial) | Delivered (Retirement) |
+| Post a valuer's revaluation for many assets | Delivered (Revaluation) |
+| Check every line before posting | Delivered (`ZCL_AMP_CHECK`) |
+| Correct and re-post failures in the app | Delivered (line editor) |
+| Audit trail per line | Delivered (`ZAMP_ITM`, `ZAMP_MSG`) |
 
-## 4. Posting code (front end, `ext/Api.js`)
+# 3. Scope and Assumptions
 
-```javascript
-var API = {
-  CHANGE: "/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/",
-  CREATE: "/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/",
-  RETIRE: "/sap/opu/odata4/sap/api_fixedassetretirement/srvd_a2x/sap/fixedassetretirement/0001/",
-  REVAL:  "/sap/opu/odata4/sap/api_fixedassetrevaluation/srvd_a2x/sap/fixedassetrevaluation/0001/"
-};
+- Fixed asset accounting scope items active; leading ledger `0L` and book depreciation area `01` (change in Section 11).
+- Posting runs as the logged-in user; the user's business role must authorise the SAP asset APIs (through the IAM apps).
+- Files of a few hundred lines per upload for a responsive session (posting is line by line from the browser, 4 at a time).
 
-function request(process, kv, lineNo) {
-  if (process === "CHANGE") {
-    return { base: API.CHANGE, path: "FixedAsset(CompanyCode=" + q(kv.CompanyCode) + ",MasterFixedAsset=" +
-      q(kv.MasterFixedAsset) + ",FixedAsset=" + q(kv.FixedAsset || "0") + ")/SAP__self.Change",
-      body: changeBody(kv), ifMatch: true };
+# 4. Standard SAP Analysis
+
+| Standard option | Result |
+|---|---|
+| Manage Fixed Assets | One asset at a time |
+| Migration Cockpit (fixed assets) | For go-live migration, not ongoing changes; no retirement / revaluation |
+| Mass change of assets (on-premise AR31 / mass change) | Not available in Public Edition |
+| CPI / SFTP upload of CSV files to the asset APIs | Works, but needs middleware, integration users and monitoring outside S/4HANA |
+| **On-stack RAP app with released APIs (this solution)** | **Selected** |
+
+# 5. Target Architecture and Design Decisions
+
+![Architecture](tdd_assets/amp_architecture.png)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| One app or four | One app, four scenarios (tiles) | One data model, one check class, one support model |
+| Where checks run | Server: `ZCL_AMP_CHECK` against released CDS views | Errors found before anything is sent; no SAP posting needed to validate |
+| How postings are made | Browser calls SAP's released A2X OData V4 APIs as the logged-in user | SAP's own validation, authorisations and change documents; no communication user |
+| Result tracking | Action `recordResult` writes status, document and SAP messages to the line | Audit trail and retry |
+| Time-dependent data | Valid From per line; app decides new period (action 01) or update (02) | Matches SAP's time-dependent asset model |
+| Only changed fields | The app compares with the downloaded values and sends only differences | SAP refuses derived fields even when unchanged |
+
+# 6. Object Inventory and Purpose
+
+| Object | Type | Purpose |
+|---|---|---|
+| `ZAMP_RUN` | Table | One row per upload: scenario, file, counts, fields used |
+| `ZAMP_ITM` | Table | One row per line: keys, payload (field=value list), values before change, status, result document |
+| `ZAMP_MSG` | Table | Messages per line (check and SAP) |
+| `ZR_AMPRUN`, `ZR_AMPITEM`, `ZR_AMPMSG` | Interface views | Upload BO entities |
+| `ZC_AMPRUN`, `ZC_AMPITEM`, `ZC_AMPMSG` | Projection views | Service-facing views |
+| `ZI_AMP_VH` | View | One value-help entity: Kind = BUKRS, ANLKL, ANLN1, KOSTL, PRCTR, WERKS, STORT, FKBER |
+| `ZI_AMP_ASSETDL` | View with parameter | Asset data on a key date for Download Asset Data and the checks |
+| `ZD_AMP_RESULT` | Abstract entity | Parameter of `recordResult` |
+| `ZR_AMPRUN` / `ZC_AMPRUN` (BDEF) | Behaviour | Actions simulate, recount, recordResult; determinations setRunId, resetStatus |
+| `ZBP_R_AMPRUN` | Behaviour class | Action and determination logic |
+| `ZCL_AMP_CHECK` | Class | All checks per scenario |
+| `ZUI_AMP` / `ZUI_AMP_O4` | Service | OData V4 UI service |
+| BSP `ZAMP` | SAPUI5 app | Start screen, scenario screens, line editor, Download Asset Data |
+| `ZAMP_EXT`, `ZAMP_CRT_EXT`, `ZAMP_RET_EXT`, `ZAMP_REV_EXT` | IAM apps | One per scenario; each includes the app service and the SAP asset API it posts through |
+| `ZAMP_BC_0001` – `0004` | Business catalogs | One per scenario |
+| `ZAMP_UI5R`, `ZAMP_2…5_UI5R` | App descriptors | Start screen and the four scenario tiles |
+
+# 7. Data Model
+
+### ZAMP_ITM — Asset mass processing - line
+
+| Key | Field | Type |
+|---|---|---|
+| key | `item_uuid` | `sysuuid_x16` |
+|  | `run_uuid` | `sysuuid_x16` |
+|  | `line_no` | `abap.int4` |
+|  | `company_code` | `abap.char(4)` |
+|  | `master_asset` | `abap.char(12)` |
+|  | `sub_asset` | `abap.char(4)` |
+|  | `asset_class` | `abap.char(8)` |
+|  | `asset_text` | `abap.char(50)` |
+|  | `status` | `abap.char(1)` |
+|  | `msg_summary` | `abap.char(255)` |
+|  | `payload` | `abap.string(0)` |
+|  | `before_vals` | `abap.string(0)` |
+|  | `result_doc` | `abap.char(40)` |
+|  | `posted_by` | `abap.char(12)` |
+|  | `posted_at` | `abap.utclong` |
+|  | `created_by` | `abp_creation_user` |
+|  | `created_at` | `abp_creation_tstmpl` |
+|  | `last_changed_by` | `abp_lastchange_user` |
+|  | `last_changed_at` | `abp_lastchange_tstmpl` |
+|  | `local_last_changed_at` | `abp_locinst_lastchange_tstmpl` |
+
+### ZAMP_MSG — Asset mass processing - messages
+
+| Key | Field | Type |
+|---|---|---|
+| key | `msg_uuid` | `sysuuid_x16` |
+|  | `run_uuid` | `sysuuid_x16` |
+|  | `item_uuid` | `sysuuid_x16` |
+|  | `line_no` | `abap.int4` |
+|  | `source` | `abap.char(1)` |
+|  | `severity` | `abap.char(1)` |
+|  | `field_name` | `abap.char(40)` |
+|  | `msgid` | `abap.char(20)` |
+|  | `msgno` | `abap.char(3)` |
+|  | `text` | `abap.char(255)` |
+|  | `sort_no` | `abap.int4` |
+|  | `created_at` | `abp_creation_tstmpl` |
+
+### ZAMP_RUN — Asset mass processing - upload
+
+| Key | Field | Type |
+|---|---|---|
+| key | `run_uuid` | `sysuuid_x16` |
+|  | `process` | `abap.char(10)` |
+|  | `run_id` | `abap.char(30)` |
+|  | `file_name` | `abap.char(255)` |
+|  | `mime_type` | `abap.char(128)` |
+|  | `attachment` | `abap.rawstring(0)` |
+|  | `status` | `abap.char(1)` |
+|  | `total_lines` | `abap.int4` |
+|  | `ok_lines` | `abap.int4` |
+|  | `warning_lines` | `abap.int4` |
+|  | `error_lines` | `abap.int4` |
+|  | `posted_lines` | `abap.int4` |
+|  | `failed_lines` | `abap.int4` |
+|  | `fields_used` | `abap.string(0)` |
+|  | `simulated_at` | `abap.utclong` |
+|  | `created_by` | `abp_creation_user` |
+|  | `created_at` | `abp_creation_tstmpl` |
+|  | `last_changed_by` | `abp_lastchange_user` |
+|  | `last_changed_at` | `abp_lastchange_tstmpl` |
+|  | `local_last_changed_at` | `abp_locinst_lastchange_tstmpl` |
+
+
+# 8. Behaviour Design
+
+```abap
+managed implementation in class zbp_r_amprun unique;
+strict ( 2 );
+
+define behavior for ZR_AmpRun alias Run
+persistent table zamp_run
+etag master LocalLastChangedAt
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+  association _Item { create; }
+
+  field ( numbering : managed, readonly ) RunUuid;
+  field ( readonly ) RunId, Status, StatusCriticality, StatusName, TotalLines, OkLines, WarningLines, ErrorLines,
+                     PostedLines, FailedLines, SimulatedAt, CreatedBy, CreatedAt, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  action simulate result [1] $self;
+  action recount result [1] $self;
+
+  determination setRunId on save { create; }
+
+  mapping for zamp_run
+  {
+    RunUuid            = run_uuid;
+    Process            = process;
+    RunId              = run_id;
+    FileName           = file_name;
+    MimeType           = mime_type;
+    Attachment         = attachment;
+    Status             = status;
+    TotalLines         = total_lines;
+    OkLines            = ok_lines;
+    WarningLines       = warning_lines;
+    ErrorLines         = error_lines;
+    PostedLines        = posted_lines;
+    FailedLines        = failed_lines;
+    FieldsUsed         = fields_used;
+    SimulatedAt        = simulated_at;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LastChangedBy      = last_changed_by;
+    LastChangedAt      = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
   }
-  if (process === "CREATE") {
-    return { base: API.CREATE, path: "FixedAsset/SAP__self." +
-      (kv.MasterFixedAsset ? "CreateFixedAsset" : "CreateMasterFixedAsset"), body: createBody(kv) };
+}
+
+define behavior for ZR_AmpItem alias Item
+persistent table zamp_itm
+etag master LocalLastChangedAt
+lock dependent by _Run
+authorization dependent by _Run
+{
+  update;
+  delete;
+  association _Run;
+  association _Message { create; }
+
+  field ( numbering : managed, readonly ) ItemUuid;
+  field ( readonly ) RunUuid, Status, StatusCriticality, StatusName, MessageSummary, BeforeValues, ResultDocument,
+                     PostedBy, PostedAt, AssetText, AssetClass, CreatedBy, CreatedAt, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  action ( authorization : none ) recordResult parameter ZD_AMP_RESULT result [1] $self;
+
+  determination resetStatus on modify { field Payload; }
+
+  mapping for zamp_itm
+  {
+    ItemUuid           = item_uuid;
+    RunUuid            = run_uuid;
+    LineNumber         = line_no;
+    CompanyCode        = company_code;
+    MasterFixedAsset   = master_asset;
+    FixedAsset         = sub_asset;
+    AssetClass         = asset_class;
+    AssetText          = asset_text;
+    Status             = status;
+    MessageSummary     = msg_summary;
+    Payload            = payload;
+    BeforeValues       = before_vals;
+    ResultDocument     = result_doc;
+    PostedBy           = posted_by;
+    PostedAt           = posted_at;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LastChangedBy      = last_changed_by;
+    LastChangedAt      = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
   }
-  var b = pick(kv, process === "RETIRE" ? RET : REV, NUMS) || {};
-  b.ReferenceDocumentItem = String(lineNo);
-  b.FixedAsset = b.FixedAsset || "0";
-  return { base: API[process], path: (process === "RETIRE" ? "FixedAssetRetirement" : "FixedAssetRevaluation") +
-    "/SAP__self.Post", body: b };
+}
+
+define behavior for ZR_AmpMsg alias Message
+persistent table zamp_msg
+lock dependent by _Run
+authorization dependent by _Run
+{
+  delete;
+  association _Item;
+  association _Run;
+
+  field ( numbering : managed, readonly ) MsgUuid;
+  field ( readonly ) RunUuid, ItemUuid;
+
+  mapping for zamp_msg
+  {
+    MsgUuid       = msg_uuid;
+    RunUuid       = run_uuid;
+    ItemUuid      = item_uuid;
+    LineNumber    = line_no;
+    Source        = source;
+    Severity      = severity;
+    FieldName     = field_name;
+    MessageId     = msgid;
+    MessageNumber = msgno;
+    MessageText   = text;
+    SortNo        = sort_no;
+    CreatedAt     = created_at;
+  }
 }
 ```
 
-The journal entry number is read from SAP's success message (AA/374, FAA_POST/092, FAA_MD/202) and stored on the line.
+# 9. Posting Code (front end, `webapp/ext/Api.js`)
 
-## 5. Values to change for a new customer
+```javascript
+  function request(process, kv, lineNo) {
+    if (process === "CHANGE") {
+      return { base: API.CHANGE, path: "FixedAsset(CompanyCode=" + q(kv.CompanyCode) + ",MasterFixedAsset=" + q(kv.MasterFixedAsset) + ",FixedAsset=" +
+        q(kv.FixedAsset || "0") + ")/SAP__self.Change", body: changeBody(kv), ifMatch: true };
+    }
+    if (process === "CREATE") {
+      return { base: API.CREATE, path: "FixedAsset/SAP__self." + (kv.MasterFixedAsset ? "CreateFixedAsset" : "CreateMasterFixedAsset"), body: createBody(kv) };
+    }
+    var keys = process === "RETIRE" ? RET : REV, b = pick(kv, keys, NUMS) || {};
+    b.ReferenceDocumentItem = String(lineNo);
+    b.FixedAsset = b.FixedAsset || "0";
+    return { base: API[process], path: (process === "RETIRE" ? "FixedAssetRetirement" : "FixedAssetRevaluation") + "/SAP__self.Post", body: b };
+```
+
+# 10. Front-End Design
+
+| File | Purpose |
+|---|---|
+| `webapp/manifest.json` | App descriptor; semantic object `ZAssetMass`, actions manage / change / create / retire / revalue |
+| `webapp/ext/view/Main.view.xml`, `ext/controller/Main.controller.js` | Start screen (KPI tiles), scenario upload screen, full-screen line editor, Download Asset Data |
+| `webapp/ext/Fields.js` | Field catalogue per scenario: label, type, group, required, default template columns |
+| `webapp/ext/Api.js` | Calls to the app service and to SAP's asset APIs; CSRF handling; result parsing |
+| `webapp/ext/Xlsx.js` | Excel read and write in the browser |
+| `webapp/ext/Messages.js` | Messages popup |
+| `webapp/css/style.css` | Layout |
+
+# 11. Values to Change for a New Customer
 
 | Where | Reference value | Change to |
 |---|---|---|
-| `ext/Fields.js` | default company code `2000` | the customer's main company code |
-| `ext/Api.js` | ledger `0L`, depreciation area `01` | the customer's leading ledger and book depreciation area |
-| `ext/Fields.js` | field catalogue and default template columns | add or hide fields the customer uses (custom fields need the API's extension) |
-| Asset class layouts | some layouts block fields (e.g. functional area on assets under construction) | check the screen layout rules for each asset class in scope |
-| Namespace | `Z…CFA_AMP…` | the customer's prefix |
+| `webapp/ext/Fields.js` | Default company code `2000` | Customer's main company code |
+| `webapp/ext/Api.js`, `ZCL_AMP_CHECK` | Ledger `0L`, depreciation area `01` | Leading ledger and book depreciation area |
+| `webapp/ext/Fields.js` | Field catalogue and default template | Fields the customer uses |
+| `ZCL_AMP_CHECK` retirement rules | RA20 must carry revenue; RA21 without revenue | Customer's retirement policy |
+| Asset class screen layouts | Some layouts lock fields (e.g. functional area on assets under construction) | Check each class in scope |
+| Namespace | `Z…AMP…` | Customer prefix if required |
 
-## 6. Rebuild runbook for a new tenant
+# 12. Step-by-Step Implementation for a New Customer
 
-1. **Prerequisites.** Developer user, package, open transport. Fixed asset scope items active. Confirm the four A2X services exist in the tenant (`API_FIXEDASSET`, `API_FIXEDASSETRETIREMENT`, `API_FIXEDASSETREVALUATION`).
-2. **Tables** `ZCFA_AMP_RUN`, `_ITM`, `_MSG`. Activate.
-3. **Views** `ZI_CFA_AMP_VH`, `ZI_CFA_AMP_ASSETDL`, `ZD_CFA_AMP_RESULT`, then `ZR_` and `ZC_` views. Activate.
-4. **Behaviour** `ZR_CFA_AMPRUN`, `ZC_CFA_AMPRUN`, class `ZBP_R_CFA_AMPRUN`; then `ZCL_CFA_AMP_CHECK`. Activate together.
-5. **Service** `ZUI_CFA_AMP` and binding `ZUI_CFA_AMP_O4` (OData V4 – UI). Publish.
-6. **Front end** — deploy `webapp/` as BSP `ZCFA_AMP`; bump `applicationVersion` each deploy.
-7. **Launchpad** — one app descriptor per tile (start screen plus 4 scenarios, using the URL parameter for the scenario); one IAM app per scenario that includes the app's own service **and** the SAP asset API service the scenario posts through, so the user's business role authorises the call; one catalog per scenario; add to the asset accountant's business role.
-8. **Smoke test** each scenario with its test script, then release the transport.
+**Before you start:** developer user, ADT, an open transport; confirm the tenant has `API_FIXEDASSET`, `API_FIXEDASSETRETIREMENT` and `API_FIXEDASSETREVALUATION` (Display Communication Scenarios / Custom CDS view `I_…` not needed).
 
-## 7. Known limits
+1. **Package.** Create `ZAMP` (or the customer's name) under the customer's software component.
+2. **Tables.** Create `ZAMP_RUN`, `ZAMP_ITM`, `ZAMP_MSG` from `abap/*.tabl.astabl`; activate.
+3. **Helper views.** Create `ZI_AMP_VH`, `ZI_AMP_ASSETDL` and abstract entity `ZD_AMP_RESULT`; activate.
+4. **BO views.** Create `ZR_AMPRUN`, `ZR_AMPITEM`, `ZR_AMPMSG`, then `ZC_AMPRUN`, `ZC_AMPITEM`, `ZC_AMPMSG`; activate together.
+5. **Behaviour.** Create BDEF `ZR_AMPRUN` (quick fix creates `ZBP_R_AMPRUN`), BDEF `ZC_AMPRUN`; create class `ZCL_AMP_CHECK` (global + locals); paste `ZBP_R_AMPRUN` sources; set ledger and area (Section 11); activate all together.
+6. **Service.** Service definition `ZUI_AMP`, binding `ZUI_AMP_O4` (OData V4 – UI); publish.
+7. **Front end.** Deploy `webapp/` as BSP `ZAMP` (Business Application Studio deploy, or PUT to `/sap/opu/odata/UI5/ABAP_REPOSITORY_SRV/Repositories('ZAMP')` with the zipped app); increase `applicationVersion` each deploy.
+8. **Launchpad.** Five app descriptors (start screen and one per scenario, semantic object `ZAssetMass`, actions manage / change / create / retire / revalue).
+9. **Authorisation.** One IAM app per scenario including service `ZUI_AMP_O4` **and** the SAP API service it posts through (Change and Create: `API_FIXEDASSET`; Retirement: `API_FIXEDASSETRETIREMENT`; Revaluation: `API_FIXEDASSETREVALUATION`); one business catalog per scenario; add to the asset accountant's role; publish locally.
+10. **Test** each scenario with its test script; release the transport and import to test.
 
-- Posting is line by line from the browser; keep files to a few hundred lines per upload for a responsive session.
-- Asset class screen layouts still apply: a field the layout hides or locks is refused by SAP (for example functional area on assets under construction, message FAA_MD/503).
-- SAP refuses derived fields even when unchanged (profit centre derived from cost centre), so Change sends only the fields that differ from the downloaded value.
+# 13. Operational Handover and Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Line fails with FAA_MD/503 | Asset class layout locks the field (e.g. functional area on assets under construction) | Exclude those classes or change the layout |
+| Change returns success but nothing changed | Field not in the payload of the new period | Include every account-assignment field that changes (SAP KBA 3590714) |
+| Retirement returns HTTP 201 | Normal since release 2508 | The app accepts 200 and 201 |
+| 403 on posting | IAM app does not include the SAP API service | Add the API service to the scenario's IAM app |
+| Profit centre refused | Derived field sent unchanged | The app sends only changed fields; re-download asset data |
+
+# Appendix A — Source File Index
+
+| File | Link |
+|---|---|
+| `OBJECTS.md` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/OBJECTS.md) |
+| `abap/zamp_itm.tabl.astabl` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zamp_itm.tabl.astabl) |
+| `abap/zamp_msg.tabl.astabl` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zamp_msg.tabl.astabl) |
+| `abap/zamp_run.tabl.astabl` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zamp_run.tabl.astabl) |
+| `abap/zbp_r_amprun.clas.abap` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zbp_r_amprun.clas.abap) |
+| `abap/zbp_r_amprun.clas.locals_imp.abap` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zbp_r_amprun.clas.locals_imp.abap) |
+| `abap/zc_ampitem.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zc_ampitem.ddls.asddls) |
+| `abap/zc_ampmsg.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zc_ampmsg.ddls.asddls) |
+| `abap/zc_amprun.bdef.abdef` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zc_amprun.bdef.abdef) |
+| `abap/zc_amprun.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zc_amprun.ddls.asddls) |
+| `abap/zcl_amp_check.clas.abap` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zcl_amp_check.clas.abap) |
+| `abap/zcl_amp_check.clas.locals_imp.abap` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zcl_amp_check.clas.locals_imp.abap) |
+| `abap/zd_amp_result.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zd_amp_result.ddls.asddls) |
+| `abap/zi_amp_assetdl.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zi_amp_assetdl.ddls.asddls) |
+| `abap/zi_amp_vh.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zi_amp_vh.ddls.asddls) |
+| `abap/zr_ampitem.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zr_ampitem.ddls.asddls) |
+| `abap/zr_ampmsg.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zr_ampmsg.ddls.asddls) |
+| `abap/zr_amprun.bdef.abdef` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zr_amprun.bdef.abdef) |
+| `abap/zr_amprun.ddls.asddls` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zr_amprun.ddls.asddls) |
+| `abap/zui_amp.srvd.asrvd` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/abap/zui_amp.srvd.asrvd) |
+| `webapp/Component.js` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/Component.js) |
+| `webapp/css/style.css` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/css/style.css) |
+| `webapp/ext/Api.js` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/ext/Api.js) |
+| `webapp/ext/Fields.js` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/ext/Fields.js) |
+| `webapp/ext/Messages.js` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/ext/Messages.js) |
+| `webapp/ext/Xlsx.js` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/ext/Xlsx.js) |
+| `webapp/ext/controller/Main.controller.js` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/ext/controller/Main.controller.js) |
+| `webapp/ext/view/Main.view.xml` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/ext/view/Main.view.xml) |
+| `webapp/i18n/i18n.properties` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/i18n/i18n.properties) |
+| `webapp/index.html` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/index.html) |
+| `webapp/manifest.json` | [open](https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/source/mass-processing-of-assets/webapp/manifest.json) |
+

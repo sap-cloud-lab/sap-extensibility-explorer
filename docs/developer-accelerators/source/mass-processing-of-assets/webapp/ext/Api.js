@@ -1,6 +1,6 @@
 sap.ui.define([], function () {
   "use strict";
-  var SVC = "/sap/opu/odata4/sap/zui_cfa_amp_o4/srvd/sap/zui_cfa_amp/0001/";
+  var SVC = "/sap/opu/odata4/sap/zui_amp_o4/srvd/sap/zui_amp/0001/";
   var API = {
     CHANGE: "/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/",
     CREATE: "/sap/opu/odata4/sap/api_fixedasset/srvd_a2x/sap/fixedasset/0001/",
@@ -67,16 +67,16 @@ sap.ui.define([], function () {
       return r.json;
     },
     async simulate(run) {
-      var r = await call(SVC, "POST", "UploadRun(RunUuid=" + run + ")/com.sap.gateway.srvd.zui_cfa_amp.v0001.simulate", {}, { "If-Match": "*" });
+      var r = await call(SVC, "POST", "UploadRun(RunUuid=" + run + ")/com.sap.gateway.srvd.zui_amp.v0001.simulate", {}, { "If-Match": "*" });
       if (!r.ok) { throw new Error((errText(r.json)[0] || {}).text || ("HTTP " + r.status)); }
       return r.json;
     },
     async recount(run) {
-      return call(SVC, "POST", "UploadRun(RunUuid=" + run + ")/com.sap.gateway.srvd.zui_cfa_amp.v0001.recount", {}, { "If-Match": "*" });
+      return call(SVC, "POST", "UploadRun(RunUuid=" + run + ")/com.sap.gateway.srvd.zui_amp.v0001.recount", {}, { "If-Match": "*" });
     },
     async record(item, status, doc, msgs) {
       var m = (msgs || []).map(function (x) { return [x.t, (x.id || "").slice(0, 20), "", String(x.text || "").replace(/[\r\n|]/g, " ").slice(0, 250)].join("|"); }).join("\n");
-      return call(SVC, "POST", "UploadLine(ItemUuid=" + item + ")/com.sap.gateway.srvd.zui_cfa_amp.v0001.recordResult",
+      return call(SVC, "POST", "UploadLine(ItemUuid=" + item + ")/com.sap.gateway.srvd.zui_amp.v0001.recordResult",
         { Status: status, ResultDocument: String(doc || "").slice(0, 40), Messages: m }, { "If-Match": "*" });
     },
     async updatePayload(item, payload) {

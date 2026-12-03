@@ -1,0 +1,34 @@
+@Metadata.layer: #CUSTOMER
+@UI: {
+  headerInfo: { typeName: 'Plant to Purchasing Group', typeNamePlural: 'Plant to Purchasing Group',
+                title: { type: #STANDARD, value: 'Plant' },
+                description: { type: #STANDARD, value: 'PurchasingGroup' } },
+  presentationVariant: [{ sortOrder: [{ by: 'Plant', direction: #ASC }], visualizations: [{ type: #AS_LINEITEM }] }]
+}
+annotate entity ZC_STOUplPGMap with
+{
+  @UI.facet: [ { id: 'Map', type: #IDENTIFICATION_REFERENCE, label: 'Mapping', position: 10 } ]
+  @UI.hidden: true
+  MapUuid;
+  @UI: { lineItem: [ { position: 10, label: 'Plant' }, { type: #FOR_ACTION, dataAction: 'loadDefaults', label: 'Load standard mapping' } ],
+         identification: [ { position: 10, label: 'Plant' } ], selectionField: [ { position: 10 } ] }
+  Plant;
+  @UI: { lineItem: [ { position: 20, label: 'Purchasing Group' } ], identification: [ { position: 20, label: 'Purchasing Group' } ], selectionField: [ { position: 20 } ] }
+  PurchasingGroup;
+  @UI: { lineItem: [ { position: 30, label: 'Default for plant' } ], identification: [ { position: 30, label: 'Default when the upload leaves it blank' } ] }
+  IsDefault;
+  @UI: { lineItem: [ { position: 40, label: 'Plant name' } ], identification: [ { position: 40, label: 'Plant name' } ] }
+  PlantName;
+  @UI: { lineItem: [ { position: 50, label: 'Purchasing group name' } ], identification: [ { position: 50, label: 'Purchasing group name' } ] }
+  PurchasingGroupName;
+  @UI.hidden: true
+  CreatedBy;
+  @UI.hidden: true
+  CreatedAt;
+  @UI: { lineItem: [ { position: 60, label: 'Changed by' } ] }
+  LastChangedBy;
+  @UI: { lineItem: [ { position: 70, label: 'Changed on' } ] }
+  LastChangedAt;
+  @UI.hidden: true
+  LocalLastChangedAt;
+}
