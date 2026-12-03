@@ -1,0 +1,44 @@
+# Object inventory - mass-processing-of-assets
+
+Exported read-only from the development tenant on 2026-12-03.
+
+| Type | Object |
+|---|---|
+| `BDEF/BDO` | `ZC_CFA_AMPRUN` |
+| `BDEF/BDO` | `ZR_CFA_AMPRUN` |
+| `CLAS/OC` | `ZBP_R_CFA_AMPRUN` |
+| `CLAS/OC` | `ZCL_CFA_AMP_CHECK` |
+| `DDLS/DF` | `ZC_CFA_AMPITEM` |
+| `DDLS/DF` | `ZC_CFA_AMPMSG` |
+| `DDLS/DF` | `ZC_CFA_AMPRUN` |
+| `DDLS/DF` | `ZD_CFA_AMP_RESULT` |
+| `DDLS/DF` | `ZI_CFA_AMP_ASSETDL` |
+| `DDLS/DF` | `ZI_CFA_AMP_VH` |
+| `DDLS/DF` | `ZR_CFA_AMPITEM` |
+| `DDLS/DF` | `ZR_CFA_AMPMSG` |
+| `DDLS/DF` | `ZR_CFA_AMPRUN` |
+| `G4BA` | `ZUI_CFA_AMP_O4` |
+| `SCO2` | `ZUI_CFA_AMP_O4_0001_G4BA` |
+| `SIA1` | `ZCFA_AMP_BC` |
+| `SIA6` | `ZCFA_AMP_CRT_EXT` |
+| `SIA6` | `ZCFA_AMP_EXT` |
+| `SIA6` | `ZCFA_AMP_RET_EXT` |
+| `SIA6` | `ZCFA_AMP_REV_EXT` |
+| `SIA6` | `ZUI_CFA_AMP_O4_0001_G4BA_IBS` |
+| `SIA7` | `ZCFA_AMP_BC_0001` |
+| `SIA7` | `ZCFA_AMP_BC_0002` |
+| `SIA7` | `ZCFA_AMP_BC_0003` |
+| `SIA7` | `ZCFA_AMP_BC_0004` |
+| `SICF/TYP` | `ZCFA_AMP       907RM5PM0WS1BRG2HAYGJYC1N` |
+| `SRVB/SVB` | `ZUI_CFA_AMP_O4` |
+| `SRVD/SRV` | `ZUI_CFA_AMP` |
+| `SUSH` | `F83E75DE4F5BB0EE9C927A6087D5AFHT` |
+| `TABL/DT` | `ZCFA_AMP_ITM` |
+| `TABL/DT` | `ZCFA_AMP_MSG` |
+| `TABL/DT` | `ZCFA_AMP_RUN` |
+| `UIAD/TYP` | `ZCFA_AMP_2_UI5R` |
+| `UIAD/TYP` | `ZCFA_AMP_3_UI5R` |
+| `UIAD/TYP` | `ZCFA_AMP_4_UI5R` |
+| `UIAD/TYP` | `ZCFA_AMP_5_UI5R` |
+| `UIAD/TYP` | `ZCFA_AMP_UI5R` |
+| `WAPA/WO` | `ZCFA_AMP` |

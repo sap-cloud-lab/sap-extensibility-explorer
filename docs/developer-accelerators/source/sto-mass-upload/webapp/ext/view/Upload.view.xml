@@ -1,0 +1,128 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:u="sap.ui.unified" xmlns:plugins="sap.m.plugins" controllerName="cfa.ihs.stoupl.ext.controller.Upload">
+	<Page id="uploadPage" showHeader="false" enableScrolling="true" floatingFooter="false" backgroundDesign="Standard" class="sapUiNoContentPadding cfaUplPage">
+		<content>
+			<!-- Upload band: white, with space above and below, like Upload General Journal Entries -->
+			<VBox class="cfaUplBand" alignItems="Center" width="100%">
+				<FlexBox alignItems="Center" justifyContent="Center" wrap="Wrap" width="100%">
+					<u:FileUploader id="fileUploader" width="24rem" class="cfaFup" placeholder="Choose a template-based file to upload."
+						fileType="xlsx" sendXHR="false" useMultipart="false" buttonOnly="false" icon="sap-icon://browse-folder"
+						iconOnly="true" change=".onFileChange" typeMissmatch=".onTypeMismatch" enabled="{ui>/idle}"/>
+					<Link text="Download Template" press=".onDownloadTemplate" class="sapUiSmallMarginBegin cfaFupLink"/>
+				</FlexBox>
+			</VBox>
+			<!-- Body: grey, with the items table set in from the edges -->
+			<VBox class="cfaUplBody" width="100%">
+			<MessageStrip id="strip" text="{ui>/stripText}" type="{ui>/stripType}" showIcon="true" showCloseButton="true"
+				visible="{ui>/stripVisible}" class="sapUiSmallMarginBottom">
+				<link>
+					<Link text="Show Log" press=".onShowLog"/>
+				</link>
+			</MessageStrip>
+			<!-- items and date range first, then the status filter -->
+				<OverflowToolbar style="Clear" class="cfaUplToolbar">
+					<Title text="Items ({ui>/count})" level="H2">
+						<layoutData><OverflowToolbarLayoutData priority="NeverOverflow"/></layoutData></Title>
+					<VariantManagement id="vm" supportDefault="true" supportFavorites="false" supportPublic="false"
+						supportApplyAutomatically="false" popoverTitle="Views" class="sapUiSmallMarginBegin">
+						<layoutData><OverflowToolbarLayoutData priority="High"/></layoutData></VariantManagement>
+					<Label text="Upload Date Range" labelFor="dateRange" class="sapUiSmallMarginBegin" design="Bold">
+						<layoutData><OverflowToolbarLayoutData priority="Disappear"/></layoutData></Label>
+					<DateRangeSelection id="dateRange" width="19rem" change=".onDateChange" placeholder="Upload date range"
+						dateValue="{ui>/from}" secondDateValue="{ui>/to}">
+						<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" shrinkable="true" minWidth="12rem"/></layoutData></DateRangeSelection>
+					<ToolbarSpacer/>
+					<Button text="Expand All" icon="sap-icon://expand-all" tooltip="Show the STOs of every upload" type="Transparent" press=".onExpandAll"/>
+					<Button text="Collapse All" icon="sap-icon://collapse-all" tooltip="Show only the upload rows" type="Transparent" press=".onCollapseAll"/>
+					<Button text="Download Unposted Lines" icon="sap-icon://download" type="Transparent" press=".onDownloadHeld"
+						tooltip="Download the STOs that are not posted (selected, or all in the list) in the upload template with their messages - change them in Excel and upload again"/>
+					<Button text="Delete" icon="sap-icon://delete" tooltip="Delete the selected STOs that are not posted" type="Transparent"
+						enabled="{= ${ui>/canDelete} &amp;&amp; ${ui>/idle} }" press=".onDelete"/>
+					<SearchField width="16rem" placeholder="Search STO, product, user" liveChange=".onSearch"/>
+					<Button icon="sap-icon://refresh" tooltip="Refresh" type="Transparent" press=".onRefresh"/>
+					<Button icon="sap-icon://action-settings" tooltip="Settings" type="Transparent" press=".onColumnSettings"/>
+					<Button icon="sap-icon://excel-attachment" tooltip="Export to Spreadsheet" text="Export to Spreadsheet" type="Transparent" press=".onExport"/>
+					<MenuButton text="Related Apps" icon="sap-icon://chain-link" type="Transparent" tooltip="Other apps for STO uploads">
+						<menu><Menu>
+							<MenuItem text="Plant–Pur. Groups" icon="sap-icon://org-chart" press=".onOpenPGMap"/>
+							<MenuItem text="Consumable Materials" icon="sap-icon://product" press=".onOpenConsumables"/>
+						</Menu></menu>
+					</MenuButton>
+				</OverflowToolbar>
+			<FlexBox alignItems="Center" class="sapUiSmallMarginTop sapUiSmallMarginBottom cfaChipRow" width="100%">
+			<SegmentedButton id="statusFilter" selectedKey="{ui>/statusKey}" selectionChange=".onStatusFilter" class="cfaStatusChips" width="100%" visible="{= !${ui>/narrow} }">
+				<layoutData><FlexItemData growFactor="1" maxWidth="44rem"/></layoutData>
+				<items>
+					<SegmentedButtonItem key="all" text="{= 'All (' + ${ui>/cnt/all} + ')' }"/>
+					<SegmentedButtonItem key="ready" icon="sap-icon://accept" text="{= 'Ready to post (' + ${ui>/cnt/ready} + ')' }"/>
+					<SegmentedButtonItem key="held" icon="sap-icon://error" text="{= 'Held - error (' + ${ui>/cnt/held} + ')' }"/>
+					<SegmentedButtonItem key="posted" icon="sap-icon://sys-enter-2" text="{= 'Posted (' + ${ui>/cnt/posted} + ')' }"/>
+				</items>
+			</SegmentedButton>
+			<Select id="statusSelect" selectedKey="{ui>/statusKey}" change=".onStatusFilter" visible="{ui>/narrow}" width="100%">
+				<layoutData><FlexItemData growFactor="1"/></layoutData>
+				<items>
+					<core:ListItem key="all" text="{= 'All (' + ${ui>/cnt/all} + ')' }"/>
+					<core:ListItem key="ready" icon="sap-icon://accept" text="{= 'Ready to post (' + ${ui>/cnt/ready} + ')' }"/>
+					<core:ListItem key="held" icon="sap-icon://error" text="{= 'Held - error (' + ${ui>/cnt/held} + ')' }"/>
+					<core:ListItem key="posted" icon="sap-icon://sys-enter-2" text="{= 'Posted (' + ${ui>/cnt/posted} + ')' }"/>
+				</items>
+			</Select>
+			</FlexBox>
+			<Table id="stoTable" items="{path: 'ui>/stos'}" mode="MultiSelect" growing="true" growingThreshold="100"
+				sticky="ColumnHeaders" busy="{ui>/busy}" class="cfaUplTable cfaGrid" autoPopinMode="true" popinLayout="GridSmall" hiddenInPopin="Low"
+				noDataText="To start, upload a file or select a date range." selectionChange=".onSelectionChange"
+				width="100%">
+				<dependents>
+					<plugins:ColumnResizer columnResize=".onColumnResized"/>
+				</dependents>
+				<columns>
+					<Column width="17rem" importance="High"><Text text="Temporary ID"/></Column>
+					<Column width="5rem" importance="Medium"><Text text="Sequence"/></Column>
+					<Column width="9rem" importance="High"><Text text="Status"/></Column>
+					<Column width="8rem" importance="High"><Text text="STO"/></Column>
+					<Column width="10rem" importance="Medium"><Text text="Order Type"/></Column>
+					<Column width="9rem" importance="Medium"><Text text="Receiving Plant"/></Column>
+					<Column width="4rem" hAlign="End" importance="Low"><Text text="Lines"/></Column>
+					<Column width="10rem" importance="Medium"><Text text="Uploaded By"/></Column>
+					<Column width="9rem" importance="Low"><Text text="User ID"/></Column>
+					<Column width="10rem" importance="Low"><Text text="Uploaded At"/></Column>
+					<Column importance="High"><Text text="Message"/></Column>
+				</columns>
+				<items>
+					<ColumnListItem type="Navigation" press=".onRowPress">
+						<cells>
+							<Link text="{ui>tempId}" press=".onTempIdPress" wrapping="false"/>
+							<Text text="{ui>seq}"/>
+							<ObjectStatus text="{ui>statusText}" state="{ui>state}" icon="{ui>icon}" class="cfaNoWrap"/>
+							<Link text="{ui>sto}" press=".onStoPress" visible="{= !!${ui>sto} }"/>
+							<Text text="{ui>orderType}" wrapping="false" tooltip="{ui>orderTypeFull}"/>
+							<Text text="{ui>plants}"/>
+							<Text text="{ui>lines}"/>
+							<Text text="{ui>userName}" wrapping="false" tooltip="{ui>userName}"/>
+							<Text text="{ui>userId}" wrapping="false"/>
+							<Text text="{ui>uploadedAt}"/>
+							<HBox alignItems="Center" wrap="NoWrap">
+								<HBox class="cfaDupSlot" alignItems="Center">
+									<Button icon="sap-icon://duplicate" text="Duplicate" type="Transparent" visible="{= !!${ui>dup} }" press=".onDupPress"
+										tooltip="Possible duplicate - click for details" class="cfaDupBtn"/>
+								</HBox>
+								<ObjectStatus text="{ui>msgSummary}" state="{ui>msgState}" icon="{ui>msgIcon}" active="true" press=".onMessagesPress"
+									visible="{= !!${ui>msgSummary} }" tooltip="Click to see the message details" class="cfaNoWrap"/>
+							</HBox>
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+			</VBox>
+		</content>
+		<footer>
+			<OverflowToolbar>
+				<ToolbarSpacer/>
+				<Button text="Simulate" enabled="{= ${ui>/canSimulate} &amp;&amp; ${ui>/idle} }" press=".onSimulate"/>
+				<Button text="Post" type="Emphasized" enabled="{= ${ui>/canPost} &amp;&amp; ${ui>/idle} }" press=".onPost"/>
+				<Button text="Show Log" press=".onShowLog"/>
+			</OverflowToolbar>
+		</footer>
+	</Page>
+</mvc:View>

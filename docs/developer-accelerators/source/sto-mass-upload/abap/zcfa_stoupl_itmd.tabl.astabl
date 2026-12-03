@@ -1,0 +1,45 @@
+@EndUserText.label : 'IH&S STO upload - line (draft)'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zcfa_stoupl_itmd {
+
+  key mandt               : abap.clnt not null;
+  key itemuuid            : sysuuid_x16 not null;
+  runuuid                 : sysuuid_x16;
+  rowno                   : abap.int4;
+  sequenceno              : abap.int4;
+  ordertype               : abap.char(20);
+  product                 : abap.char(40);
+  plant                   : abap.char(4);
+  purchasinggroup         : abap.char(3);
+  poquantity              : abap.dec(13,3);
+  giquantity              : abap.dec(13,3);
+  costcenter              : abap.char(10);
+  wbselement              : abap.char(24);
+  itemtext                : abap.char(255);
+  glaccount               : abap.char(10);
+  status                  : abap.char(1);
+  statuscriticality       : abap.int1;
+  statusname              : abap.char(20);
+  message                 : abap.char(1000);
+  derivedpurchasinggroup  : abap.char(3);
+  stocktransportorder     : abap.char(10);
+  stocktransportorderitem : abap.numc(5);
+  createdby               : abp_creation_user;
+  createdat               : abp_creation_tstmpl;
+  lastchangedby           : abp_lastchange_user;
+  lastchangedat           : abp_lastchange_tstmpl;
+  locallastchangedat      : abp_locinst_lastchange_tstmpl;
+  deliveryname1           : abap.char(40);
+  deliveryname2           : abap.char(40);
+  deliverystreet          : abap.char(60);
+  deliveryhousenumber     : abap.char(10);
+  deliverycity            : abap.char(40);
+  deliverypostalcode      : abap.char(10);
+  deliveryregion          : abap.char(3);
+  deliverycountry         : abap.char(3);
+  "%admin"                : include sych_bdl_draft_admin_inc;
+
+}

@@ -1,0 +1,30 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_CFA_AmpRun alias Run
+use etag
+{
+  use create;
+  use update;
+  use delete;
+  use action simulate;
+  use action recount;
+  use association _Item { create; }
+}
+
+define behavior for ZC_CFA_AmpItem alias Item
+use etag
+{
+  use update;
+  use delete;
+  use action recordResult;
+  use association _Run;
+  use association _Message;
+}
+
+define behavior for ZC_CFA_AmpMsg alias Message
+{
+  use delete;
+  use association _Item;
+  use association _Run;
+}

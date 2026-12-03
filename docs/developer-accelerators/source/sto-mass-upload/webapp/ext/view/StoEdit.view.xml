@@ -1,0 +1,125 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form" xmlns:plugins="sap.m.plugins"
+	xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1"
+	controllerName="cfa.ihs.stoupl.ext.controller.StoEdit">
+	<Page id="stoPage" showHeader="false" enableScrolling="true" busy="{ui>/busy}" class="sapUiNoContentPadding">
+		<content>
+			<FlexBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginBeginEnd cfaEditHead">
+				<Button icon="sap-icon://nav-back" type="Transparent" tooltip="Back to upload list" press=".onBack"/>
+				<Title text="{ui>/title}" level="H2" titleStyle="H3" wrapping="true">
+					<layoutData><FlexItemData shrinkFactor="1" minWidth="0"/></layoutData></Title>
+				<ObjectStatus text="{ui>/statusText}" state="{ui>/state}" icon="{ui>/icon}" inverted="true"/>
+				<Text text="Total quantity: {ui>/totalQty}" wrapping="false" class="cfaEditQty"/>
+			</FlexBox>
+			<MessageStrip text="{ui>/stripText}" type="{ui>/stripType}" showIcon="true" visible="{= !!${ui>/stripText} }"
+				class="sapUiSmallMarginBeginEnd sapUiTinyMarginBottom"/>
+			<Panel headerText="Header" expandable="true" expanded="true" class="sapUiSmallMarginBeginEnd">
+				<f:SimpleForm editable="false" layout="ColumnLayout" columnsM="2" columnsL="3" columnsXL="3"
+					labelSpanL="5" labelSpanM="5">
+					<f:content>
+						<core:Title text="Organisation"/>
+						<Label text="Document Type"/><Text text="UD (Stock Transport Order)"/>
+						<Label text="Company Code"/><Text text="2000 (Country Fire Authority)"/>
+						<Label text="Purchasing Organisation"/><Text text="2000"/>
+						<Label text="Supplying Plant"/><Text text="2000"/>
+						<core:Title text="Order"/>
+						<Label text="Temporary ID"/><Text text="{ui>/tempId}"/>
+						<Label text="Sequence"/><Text text="{ui>/seq}"/>
+						<Label text="Purchasing Group Used"/><Text text="{ui>/pgUsed}"/>
+						<Label text="Stock Transport Order"/>
+						<Link text="{ui>/sto}" visible="{= !!${ui>/sto} }" press=".onStoPress"/>
+						<core:Title text="Upload"/>
+						<Label text="Uploaded By"/><Text text="{ui>/uploadedBy}"/>
+						<Label text="Uploaded At"/><Text text="{ui>/uploadedAt}"/>
+						<Label text="File"/><Text text="{ui>/fileName}"/>
+					</f:content>
+				</f:SimpleForm>
+			</Panel>
+			<Table id="itemTable" items="{ui>/items}" class="sapUiSmallMarginBeginEnd sapUiSmallMarginTop cfaGrid" width="auto"
+				sticky="ColumnHeaders,HeaderToolbar" alternateRowColors="true"
+				mode="{= ${ui>/editable} ? 'MultiSelect' : 'None' }" selectionChange=".onSelChange" autoPopinMode="true" popinLayout="GridSmall">
+				<dependents>
+					<plugins:ColumnResizer/>
+				</dependents>
+				<headerToolbar>
+					<OverflowToolbar>
+						<Title text="Items ({= ${ui>/items}.length })" level="H2" wrapping="false">
+							<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" shrinkable="false"/></layoutData></Title>
+						<ToggleButton text="{= 'Errors only (' + ${ui>/causeCount} + ')' }" icon="sap-icon://filter" type="Reject"
+							pressed="{ui>/errOnly}" press=".onErrorsOnly" visible="{= ${ui>/causeCount} > 0 }"/>
+						<Button text="Go to first error" type="Transparent" press=".onFirstError" visible="{= ${ui>/causeCount} > 0 }"/>
+						<Button text="Add line" icon="sap-icon://add" type="Transparent" press=".onAddLine" visible="{ui>/editable}"
+							tooltip="Add a line to this STO - it copies the order type, plant and account assignment of the STO"/>
+						<Button text="{= 'Delete lines (' + (${ui>/selCount} || 0) + ')' }" icon="sap-icon://delete" type="Transparent"
+							press=".onDeleteSelected" enabled="{= ${ui>/selCount} > 0 }" visible="{ui>/editable}"
+							tooltip="Delete the ticked lines from this STO for good"/>
+						<ToolbarSpacer/>
+						<Text text="Changes are checked against SAP when you choose Simulate or Post. Simulate never posts." visible="{ui>/editable}" class="cfaEditHint">
+							<layoutData><OverflowToolbarLayoutData priority="Disappear"/></layoutData></Text>
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column width="3rem" hAlign="Center" importance="High"><Text text=""/></Column>
+					<Column width="4rem" importance="High"><Text text="Row"/></Column>
+					<Column width="8rem" importance="Medium"><Text text="Order Type"/></Column>
+					<Column width="13rem" importance="High"><Text text="Product"/></Column>
+					<Column width="6rem" importance="Medium"><Text text="Receiving Plant"/></Column>
+					<Column width="5rem" hAlign="End" importance="High"><Text text="PO Qty"/></Column>
+					<Column width="5rem" hAlign="End" importance="Low"><Text text="GI Qty"/></Column>
+					<Column width="5.5rem" importance="Medium"><Text text="Purch. Group"/></Column>
+					<Column width="8.5rem" importance="Medium"><Text text="Cost Center"/></Column>
+					<Column width="9rem" importance="Medium"><Text text="WBS Element"/></Column>
+					<Column width="8.5rem" importance="Medium"><Text text="G/L Account"/></Column>
+					<Column width="10rem" importance="Low"><Text text="Item Text"/></Column>
+					<Column width="13rem" importance="Low"><Text text="Delivery Address"/></Column>
+					<Column importance="Medium"><Text text="Message"/></Column>
+					<Column width="3rem" hAlign="Center" visible="{ui>/editable}" importance="High"><Text text=""/></Column>
+				</columns>
+				<items>
+					<ColumnListItem vAlign="Middle" highlight="{= ${ui>StatusCriticality} === 1 ? 'Error' : ${ui>StatusCriticality} === 2 ? 'Warning' : ${ui>StatusCriticality} === 3 ? 'Success' : 'None' }">
+						<cells>
+							<core:Icon src="{= ${ui>StatusCriticality} === 1 ? 'sap-icon://error' : ${ui>StatusCriticality} === 2 ? 'sap-icon://alert' : ${ui>StatusCriticality} === 3 ? 'sap-icon://sys-enter-2' : 'sap-icon://lateness' }"
+								color="{= ${ui>StatusCriticality} === 1 ? 'Negative' : ${ui>StatusCriticality} === 2 ? 'Critical' : ${ui>StatusCriticality} === 3 ? 'Positive' : 'Neutral' }"
+								tooltip="{ui>StatusName}"/>
+							<Text text="{ui>RowNo}"/>
+							<Select selectedKey="{ui>OrderType}" enabled="{ui>/editable}" change=".onFieldChange" width="100%"
+								app:field="OrderType" tooltip="Inventory: no account assignment. Consumables: cost center (K) or WBS element (P).">
+								<core:Item key="Inventory" text="Inventory"/>
+								<core:Item key="Consumables" text="Consumables"/>
+							</Select>
+							<Input value="{ui>Product}" editable="{ui>/editable}" change=".onFieldChange" app:field="Product" showValueHelp="{ui>/editable}" valueHelpRequest=".onValueHelp" showSuggestion="true" suggest=".onSuggest" filterSuggests="false" maxSuggestionWidth="30rem"
+								valueState="{= ${ui>prodState} || 'None' }" valueStateText="{ui>prodStateText}" tooltip="{ui>prodText}"/>
+							<Input value="{ui>Plant}" editable="{ui>/editable}" change=".onFieldChange" maxLength="4" app:field="Plant" showValueHelp="{ui>/editable}" valueHelpRequest=".onValueHelp" showSuggestion="true" suggest=".onSuggest" filterSuggests="false" maxSuggestionWidth="30rem"/>
+							<Input value="{ui>POQuantity}" editable="{ui>/editable}" change=".onChange" textAlign="End"/>
+							<Input value="{ui>GIQuantity}" editable="{ui>/editable}" change=".onChange" textAlign="End"/>
+							<Input value="{ui>PurchasingGroup}" editable="{ui>/editable}" change=".onFieldChange" maxLength="3" app:field="PurchasingGroup" showValueHelp="{ui>/editable}" valueHelpRequest=".onValueHelp" showSuggestion="true" suggest=".onSuggest" filterSuggests="false" maxSuggestionWidth="30rem"/>
+							<Input value="{ui>CostCenter}" editable="{= ${ui>/editable} &amp;&amp; ${ui>OrderType} === 'Consumables' }" change=".onFieldChange" app:field="CostCenter" showValueHelp="{ui>/editable}" valueHelpRequest=".onValueHelp" showSuggestion="true" suggest=".onSuggest" filterSuggests="false" maxSuggestionWidth="30rem"
+								placeholder="{= ${ui>OrderType} === 'Consumables' ? 'or WBS' : '' }"/>
+							<Input value="{ui>WBSElement}" editable="{= ${ui>/editable} &amp;&amp; ${ui>OrderType} === 'Consumables' }" change=".onFieldChange" app:field="WBSElement" showValueHelp="{ui>/editable}" valueHelpRequest=".onValueHelp" showSuggestion="true" suggest=".onSuggest" filterSuggests="false" maxSuggestionWidth="30rem"
+								placeholder="{= ${ui>OrderType} === 'Consumables' ? 'or cost center' : '' }"/>
+							<Input value="{ui>GLAccount}" editable="{= ${ui>/editable} &amp;&amp; ${ui>OrderType} === 'Consumables' }" change=".onFieldChange" app:field="GLAccount" showValueHelp="{ui>/editable}" valueHelpRequest=".onValueHelp" showSuggestion="true" suggest=".onSuggest" filterSuggests="false" maxSuggestionWidth="30rem"/>
+							<Input value="{ui>ItemText}" editable="{ui>/editable}" change=".onChange"/>
+							<Link text="{ui>addrText}" press=".onAddress" wrapping="true" tooltip="Delivery address for this item"/>
+							<VBox>
+								<Link text="{ui>msgSummary}" visible="{= !!${ui>msgSummary} }" press=".onLineMessages" emphasized="true"/>
+								<Text text="{ui>msgFirst}" maxLines="2" tooltip="{ui>msgFirst}"/>
+							</VBox>
+							<Button icon="sap-icon://delete" type="Transparent" tooltip="Delete row {ui>RowNo} from this STO"
+								press=".onDeleteRow" visible="{= ${ui>Status} !== 'P' }"/>
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</content>
+		<footer>
+			<OverflowToolbar>
+				<Button text="Messages ({ui>/msgCount})" icon="sap-icon://message-popup" type="{ui>/msgType}" press=".onMessages"/>
+				<Text text="Unsaved changes" visible="{ui>/dirty}" class="sapUiSmallMarginBegin"/>
+				<ToolbarSpacer/>
+				<Button text="Simulate" press=".onCheck" enabled="{ui>/editable}"/>
+				<Button text="Hold" press=".onHold" enabled="{= ${ui>/editable} &amp;&amp; ${ui>/dirty} }"/>
+				<Button text="Post" type="Emphasized" press=".onPost" enabled="{ui>/editable}"/>
+				<Button text="Cancel" press=".onBack"/>
+			</OverflowToolbar>
+		</footer>
+	</Page>
+</mvc:View>

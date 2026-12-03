@@ -1,0 +1,160 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "cfa.asset.mass",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "1.4.4"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata4/sap/zui_cfa_amp_o4/srvd/sap/zui_cfa_amp/0001/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "ZCFAAssetMass-manage": {
+          "semanticObject": "ZCFAAssetMass",
+          "action": "manage",
+          "title": "{{appTitle}}",
+          "subTitle": "{{tileSubtitle}}",
+          "icon": "sap-icon://capital-projects",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        },
+        "ZCFAAssetMass-change": {
+          "semanticObject": "ZCFAAssetMass",
+          "action": "change",
+          "title": "{{tileChange}}",
+          "subTitle": "{{tileSubtitle}}",
+          "icon": "sap-icon://edit",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        },
+        "ZCFAAssetMass-create": {
+          "semanticObject": "ZCFAAssetMass",
+          "action": "create",
+          "title": "{{tileCreate}}",
+          "subTitle": "{{tileSubtitle}}",
+          "icon": "sap-icon://add-document",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        },
+        "ZCFAAssetMass-retire": {
+          "semanticObject": "ZCFAAssetMass",
+          "action": "retire",
+          "title": "{{tileRetire}}",
+          "subTitle": "{{tileSubtitle}}",
+          "icon": "sap-icon://delete",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        },
+        "ZCFAAssetMass-revalue": {
+          "semanticObject": "ZCFAAssetMass",
+          "action": "revalue",
+          "title": "{{tileReval}}",
+          "subTitle": "{{tileSubtitle}}",
+          "icon": "sap-icon://trend-up",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://capital-projects"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": false
+    },
+    "fullWidth": true
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "cfa.asset.mass.ext.view.Main",
+      "type": "XML",
+      "async": true,
+      "id": "main"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {},
+        "sap.ui.table": {},
+        "sap.f": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "cfa.asset.mass.i18n.i18n"
+        }
+      }
+    },
+    "resources": {
+      "css": [
+        {
+          "uri": "css/style.css"
+        }
+      ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "async": true
+      },
+      "routes": [
+        {
+          "name": "hub",
+          "pattern": ""
+        },
+        {
+          "name": "scenario",
+          "pattern": "s/{p}"
+        },
+        {
+          "name": "download",
+          "pattern": "s/{p}/download"
+        },
+        {
+          "name": "file",
+          "pattern": "s/{p}/file/{run}"
+        }
+      ],
+      "targets": {}
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

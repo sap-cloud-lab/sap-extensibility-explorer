@@ -1,0 +1,172 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "cfa.ihs.stoupl",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": {
+      "version": "2.11.2"
+    },
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata4/sap/zui_cfa_stoupl_o4/srvd/sap/zui_cfa_stoupl/0001/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    },
+    "crossNavigation": {
+      "inbounds": {
+        "ZCFAIHSSTO-upload": {
+          "semanticObject": "ZCFAIHSSTO",
+          "action": "upload",
+          "title": "{{tileTitle}}",
+          "subTitle": "{{tileSubtitle}}",
+          "icon": "sap-icon://upload",
+          "signature": {
+            "parameters": {},
+            "additionalParameters": "allowed"
+          }
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "icons": {
+      "icon": "sap-icon://upload"
+    },
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.fe.templates": {},
+        "sap.fe.core": {},
+        "sap.ui.unified": {},
+        "sap.f": {},
+        "sap.ui.export": {
+          "lazy": true
+        },
+        "sap.ui.table": {
+          "lazy": false
+        }
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": {
+          "bundleName": "cfa.ihs.stoupl.i18n.i18n"
+        }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      }
+    },
+    "routing": {
+      "config": {},
+      "routes": [
+        {
+          "pattern": ":?query:",
+          "name": "Upload",
+          "target": "Upload"
+        },
+        {
+          "pattern": "sto/{run}/{seq}:?query:",
+          "name": "StoEdit",
+          "target": "StoEdit"
+        },
+        {
+          "pattern": "PGMap:?query:",
+          "name": "PGList",
+          "target": "PGList"
+        },
+        {
+          "pattern": "PlantPurchasingGroup({key}):?query:",
+          "name": "PGOP",
+          "target": "PGOP"
+        }
+      ],
+      "targets": {
+        "PGList": {
+          "type": "Component",
+          "id": "PGList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/PlantPurchasingGroup",
+              "variantManagement": "Page",
+              "initialLoad": "Enabled",
+              "navigation": {
+                "PlantPurchasingGroup": {
+                  "detail": {
+                    "route": "PGOP"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "PGOP": {
+          "type": "Component",
+          "id": "PGOP",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": {
+            "settings": {
+              "contextPath": "/PlantPurchasingGroup",
+              "editableHeaderContent": false
+            }
+          }
+        },
+        "Upload": {
+          "type": "Component",
+          "id": "Upload",
+          "name": "sap.fe.core.fpm",
+          "options": {
+            "settings": {
+              "viewName": "cfa.ihs.stoupl.ext.view.Upload",
+              "contextPath": "/UploadRun"
+            }
+          }
+        },
+        "StoEdit": {
+          "type": "Component",
+          "id": "StoEdit",
+          "name": "sap.fe.core.fpm",
+          "options": {
+            "settings": {
+              "viewName": "cfa.ihs.stoupl.ext.view.StoEdit",
+              "contextPath": "/UploadRun"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sap.fiori": {
+    "registrationIds": [],
+    "archeType": "transactional"
+  }
+}

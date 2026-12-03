@@ -155,7 +155,7 @@ const lanes = {
     brief:
       "Developer extensibility is for ABAP developers building upgrade-stable code on the S/4HANA stack. Use it when the extension needs ABAP Cloud, RAP, released APIs, released CDS views, or released BAdIs.",
     note:
-      "No Developer sample cards are shown until real customer accelerators or scenario-level examples are selected for this lane.",
+      "Includes five on-stack RAP mass-processing apps (STO Mass Upload and four Asset Mass apps), each with a demo recording, full ABAP and SAPUI5 source, and a rebuild runbook.",
     samples: [],
   },
   side: {
