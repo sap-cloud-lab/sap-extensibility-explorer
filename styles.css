@@ -109,13 +109,7 @@ body[data-page="samples"] .brand-title {
   font-weight: 800;
 }
 
-body[data-page="samples"] .sap-logo {
-  background: transparent;
-  clip-path: none;
-  width: auto;
-  height: auto;
-  padding-right: 0;
-  font-size: 28px;
+body[data-page="samples"] .site-logo {
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.2));
 }
 
@@ -163,26 +157,20 @@ body[data-page="samples"] .top-nav a.active {
   white-space: nowrap;
 }
 
-.sap-logo {
+.site-logo {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 58px;
-  height: 32px;
-  padding-right: 5px;
-  clip-path: polygon(0 0, 100% 0, 79% 100%, 0% 100%);
-  background: linear-gradient(135deg, #00a1e0 0%, #0064d9 66%, #004b8d 100%);
-  color: #ffffff;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 0;
-  line-height: 1;
+  flex-shrink: 0;
 }
 
-.sap-logo-large {
-  width: 68px;
+.site-logo img {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+
+.site-logo-large img {
   height: 38px;
-  font-size: 22px;
 }
 
 .top-nav {
@@ -1290,8 +1278,8 @@ body[data-page="samples"] .back-link {
   }
 
   body[data-page="samples"] .brand-title,
-  body[data-page="samples"] .sap-logo {
-    font-size: 20px;
+  body[data-page="samples"] .site-logo img {
+    height: 28px;
   }
 
   body[data-page="samples"] .top-nav {
@@ -1500,15 +1488,8 @@ body[data-page="samples"] .brand-title {
   text-align: left;
 }
 
-.sap-logo,
-body[data-page="samples"] .sap-logo {
-  width: 58px;
-  height: 32px;
-  padding-right: 5px;
-  clip-path: polygon(0 0, 100% 0, 79% 100%, 0% 100%);
-  background: linear-gradient(135deg, #00a1e0 0%, #0064d9 66%, #004b8d 100%);
-  color: #ffffff;
-  font-size: 18px;
+.site-logo,
+body[data-page="samples"] .site-logo {
   filter: none;
 }
 
@@ -2652,6 +2633,19 @@ body[data-page="detail"] .detail-page {
   grid-column: 1;
 }
 
+.detail-main {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.detail-main > .detail-panel {
+  grid-column: auto;
+}
+
 .source-panel {
   position: sticky;
   top: 96px;
@@ -3714,6 +3708,10 @@ body[data-page="detail"] .detail-page {
     position: static;
   }
 
+  .detail-main {
+    grid-row: auto;
+  }
+
   .asset-browser.filters-collapsed .asset-grid {
     grid-template-columns: 1fr;
   }
@@ -3960,10 +3958,8 @@ body[data-page="home"] .hero-brand {
   font-size: 15px;
 }
 
-body[data-page="home"] .sap-logo-large {
-  width: 54px;
+body[data-page="home"] .site-logo-large img {
   height: 30px;
-  font-size: 17px;
 }
 
 body[data-page="home"] .home-intro {
