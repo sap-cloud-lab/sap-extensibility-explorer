@@ -1,0 +1,4 @@
+ID,Description,CompanyCode,ProfitCenter,FunctionalArea
+#,Not assigned,,,
+50202,Demo cost centre - operations,2000,PC_DEMO_01,FA_DEMO_OPS
+50203,Demo cost centre - corporate,2000,PC_DEMO_02,FA_DEMO_CORP

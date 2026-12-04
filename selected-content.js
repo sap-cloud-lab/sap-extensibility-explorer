@@ -4682,6 +4682,92 @@ SAP escalation request:
         "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/developer-accelerators/asset-mass-revaluation.md",
         "linkLabel": "Open implementation notes",
         "nextStep": "Confirm the asset classes, company codes and fields in scope, then rebuild in the customer's development tenant with the runbook and run the test script."
+    },
+    {
+        "id": "integration-sac-planning-side",
+        "laneKey": "side",
+        "source": "Customer",
+        "sourceType": "Integration Product",
+        "title": "SAC Planning: Top-Down to Bottom-Up to S/4HANA Plan Data",
+        "status": "Integration product",
+        "pattern": "Planning and Budgeting",
+        "description": "Budget planning in SAP Analytics Cloud: load a top-down envelope, collect bottom-up plans per team, consolidate them in one hub, approve one version and pull it into S/4HANA financial plan data.",
+        "function": "One hub model with a source dimension, one model per planning team, three data actions (spread, push, approve), a planning story, and the standard SAP_COM_0087 pull into ACDOCP with test run and full load.",
+        "summary": "A BTP integration product on SAP Analytics Cloud and S/4HANA Cloud standard integration. No custom code: SAC models, data actions and stories, plus a pull configuration in Manage Financial Plan Data Jobs. Each consolidation step clears only the data it owns, so one team's push can never wipe another team's plan.",
+        "useCase": "Use this when the organisation plans its annual budget in SAC with a board-approved envelope and detailed bottom-up plans from project, operations, staff or contract owners, and the approved plan must land in S/4HANA for budget checks and plan/actual reporting.",
+        "workingExample": [
+            {
+                "html": "<p>An envelope of 2,040,000 is loaded by file and spread to twelve months. The project team's plan (600,000 on one WBS element) is pushed into the hub, a cost-centre owner raises one line by 10,000, finance approves, and S/4HANA posts 48 monthly plan lines (2,050,000) to the plan category with budget period 2027, after a clean test run.</p><p><strong>Demo recording (2 minutes, 19 steps)</strong></p><video controls preload=\"metadata\" playsinline poster=\"assets/working-examples/sac-planning/poster.jpg\" style=\"width:100%;max-width:1512px;border:1px solid #dde2de;background:#fff\" src=\"assets/working-examples/sac-planning/demo.mp4\"></video>"
+            }
+        ],
+        "whenToUse": "Choose this when planning runs in SAP Analytics Cloud, several teams plan in different shapes, finance needs one approved version, and S/4HANA Cloud must hold that version as financial plan data (ACDOCP) for availability control and reporting.",
+        "implementation": [
+            "Agree the version chain (Envelope, Draft, Approved), the fiscal year months, the plan category and budget period in S/4HANA, and one source member per planning team.",
+            "Build the hub model PLN_DEMO_HUB from the envelope template: Version, Date (month), G/L, cost centre, WBS, source and AMOUNT; tick Allow Export and API Access.",
+            "Build one bottom-up model per team (PLN_DEMO_PROJ in the demo) with the same dimensions except source.",
+            "Load the envelope by file with Version mapped as a default value, then lock the Envelope version.",
+            "Create the data actions: spread (envelope to monthly Draft), push per team (delete own source, then cross-model copy), approve (Draft to Approved).",
+            "Create the planning story with three Data Action Starters and an input table; optionally schedule pushes as SAC calendar tasks.",
+            "In SAC App Integration create an OAuth client for the data export service; in S/4HANA create the communication system and SAP_COM_0087 arrangement and check the connection.",
+            "In Manage Financial Plan Data Jobs create the tenant, configuration, mapping (G/L, cost centre, WBS, Date to FISCALYEARPERIOD, fixed company code, plan category, currency, budget period) and the filter Version = public.Approved.",
+            "Run a test job in Schedule Financial Plan Data Jobs, then the live job, and verify in Financial Plan Data against SAC Approved."
+        ],
+        "technicalNotes": {
+            "title": "Technical Design And Escalation Notes",
+            "bullets": [
+                "SAC objects: planning models PLN_DEMO_HUB and PLN_DEMO_PROJ, data actions PLN_DEMO_DA_SPREAD, PLN_DEMO_DA_PUSH_PROJ, PLN_DEMO_DA_APPROVE, story PLN_DEMO_STORY.",
+                "S/4HANA objects: SAP_COM_0087 arrangement, tenant ID, configuration DEMO_PLN_HUB (target ACDOCP, full load), application jobs in F7902. Role needs business catalog SAP_FIN_BC_OH_PLN_PC with change access.",
+                "Every DELETE in a data action sits under MEMBERSET [d/PLN_SRC] = its own source; this is what stops one push wiping another team's plan.",
+                "Budget period is mandatory and not derived: send it. Functional area is not derived on import: map it if needed. Profit centre and segment are derived.",
+                "Full load replaces only what the same configuration posted; earlier file loads into the same category add up. Delete them with F4074 before the first SAC load.",
+                "The SAC Date (YYYYMM) is converted with the fiscal year variant; a period code instead of a date fails with 'Period ... doesn't exist in fiscal year variant' - use a PPPYYYY property with attribute mapping."
+            ],
+            "codeTitle": "Push data action, step 1: clear only the rows this action owns (data-actions/PLN_DEMO_DA_PUSH_PROJ.md)",
+            "code": "CONFIG.TIME_HIERARCHY = CALENDARYEAR\nCONFIG.GENERATE_UNBOOKED_DATA = OFF\n\nMEMBERSET [d/Measures] = \"AMOUNT\"\nMEMBERSET [d/Date] = \"202607\" TO \"202706\"\nMEMBERSET [d/PLN_SRC] = \"PROJ\"\n\nDELETE()\n// step 2: Cross-Model Copy PLN_DEMO_PROJ (Version = Draft) -> PLN_DEMO_HUB, PLN_SRC default value PROJ"
+        },
+        "collapsibleSections": [
+            {
+                "title": "Standard SAP Analysis",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>SAP option</th><th>Use in this accelerator</th></tr></thead><tbody><tr><td>SAC planning models, data actions, stories</td><td>Used: the planning engine</td></tr><tr><td>SAP_COM_0087 + Manage / Schedule Financial Plan Data Jobs (F7902)</td><td>Used: S/4HANA pulls Approved with test run, full load and job log</td></tr><tr><td>SAC export job to S/4HANA</td><td>Not used: the pull scenario is SAP's route for financial plan data</td></tr><tr><td>Import Financial Plan Data (file)</td><td>Fallback only; no link to the SAC version</td></tr><tr><td>Delete Financial Plan Data - with Timestamp (F4074)</td><td>Recovery of a wrong load</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Object Inventory",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Object</th><th>Type</th><th>Where</th></tr></thead><tbody><tr><td>PLN_DEMO_HUB</td><td>Planning model (consolidation hub)</td><td>SAC</td></tr><tr><td>PLN_DEMO_PROJ</td><td>Planning model (bottom-up projects)</td><td>SAC</td></tr><tr><td>PLN_DEMO_DA_SPREAD / _PUSH_PROJ / _APPROVE</td><td>Data actions</td><td>SAC</td></tr><tr><td>PLN_DEMO_STORY</td><td>Story with 3 Data Action Starters</td><td>SAC</td></tr><tr><td>OAuth client</td><td>App Integration, client credentials</td><td>SAC</td></tr><tr><td>SAP_COM_0087 arrangement</td><td>Communication arrangement</td><td>S/4HANA</td></tr><tr><td>DEMO_PLN_HUB</td><td>Plan data configuration, mapping, filter</td><td>S/4HANA</td></tr><tr><td>Test and live jobs</td><td>Application jobs (F7902)</td><td>S/4HANA</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Version Chain And Data Flow",
+                "html": "<ol><li><strong>Envelope</strong>: file load, source TOPDOWN, locked.</li><li><strong>Draft</strong>: spread fills cost-centre months; each team's push replaces its own source; planners adjust and publish.</li><li><strong>Approved</strong>: copy of Draft on sign-off, locked.</li><li><strong>S/4HANA</strong>: pull reads Approved only; full load replaces the previous pull.</li></ol>"
+            },
+            {
+                "title": "Test Script",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>#</th><th>Test</th><th>Expected</th></tr></thead><tbody><tr><td>PLN-002</td><td>Run spread</td><td>Draft cost-centre lines = envelope / 12 per month; WBS envelope not spread</td></tr><tr><td>PLN-003</td><td>Run project push</td><td>PROJ lines 120,000 and 480,000; TOPDOWN unchanged</td></tr><tr><td>PLN-004</td><td>Run push twice</td><td>No doubling</td></tr><tr><td>PLN-007</td><td>Run approve</td><td>Approved = Draft = 2,050,000</td></tr><tr><td>PLN-009</td><td>S/4 test run</td><td>48 records read, simulation successful, nothing posted</td></tr><tr><td>PLN-010</td><td>S/4 live run</td><td>Plan data posted successfully, 48 records</td></tr><tr><td>PLN-011</td><td>Financial Plan Data</td><td>12 x 110,000.00 and 12 x 60,833.33, budget period 2027</td></tr><tr><td>PLN-012</td><td>Second live run</td><td>S/4 totals unchanged</td></tr></tbody></table></div>"
+            },
+            {
+                "title": "Values To Change For A New Customer",
+                "html": "<div class=\"detail-table-wrap\"><table class=\"detail-table\"><thead><tr><th>Where</th><th>Demo value</th><th>Change to</th></tr></thead><tbody><tr><td>Object names</td><td>PLN_DEMO_*</td><td>Customer naming standard</td></tr><tr><td>Fiscal year months in scripts</td><td>202607-202706</td><td>Customer fiscal year</td></tr><tr><td>Source members</td><td>TOPDOWN, PROJ, OPS</td><td>One per planning team</td></tr><tr><td>Company code / plan category / budget period</td><td>2000 / PLN / 2027</td><td>Customer values</td></tr><tr><td>Pull filter</td><td>Version = public.Approved</td><td>Same, or a dated approved version</td></tr></tbody></table></div>"
+            }
+        ],
+        "sources": [
+            {
+                "label": "Implementation notes: SAC Planning with S/4HANA plan data integration",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/integration-products/sac-planning.md"
+            },
+            {
+                "label": "Source files: model definitions, data actions, upload templates, pull mapping, story layout, checks",
+                "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/tree/main/docs/integration-products/source/sac-planning"
+            },
+            {
+                "label": "SAP Help: Integration of SAP Analytics Cloud planning with SAP S/4HANA Cloud (plan data)",
+                "url": "https://help.sap.com/docs/SAP_S4HANA_CLOUD"
+            },
+            {
+                "label": "SAP Help: SAP Analytics Cloud data actions and advanced formulas",
+                "url": "https://help.sap.com/docs/SAP_ANALYTICS_CLOUD"
+            }
+        ],
+        "url": "https://github.com/sap-cloud-lab/sap-extensibility-explorer/blob/main/docs/integration-products/sac-planning.md",
+        "linkLabel": "Open implementation notes",
+        "nextStep": "Agree the version chain, planning teams and S/4HANA plan category, then rebuild in the customer's test tenants with the runbook and run the test script."
     }
 ];
 

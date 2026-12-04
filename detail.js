@@ -587,13 +587,17 @@ function findSampleDetail(params) {
         ? "ai-accelerators.html"
         : from === "accelerators"
           ? "accelerators.html"
-          : `samples.html?lane=${encodeURIComponent(laneKey)}`,
+          : from === "integration-products"
+            ? "index.html#integration-products"
+            : `samples.html?lane=${encodeURIComponent(laneKey)}`,
     backLabel:
       from === "ai-accelerators"
         ? "Back to AI accelerators"
         : from === "accelerators"
           ? "Back to accelerators"
-          : `Back to ${lane.label} samples`,
+          : from === "integration-products"
+            ? "Back to Integration Products on BTP"
+            : `Back to ${lane.label} samples`,
   };
 }
 

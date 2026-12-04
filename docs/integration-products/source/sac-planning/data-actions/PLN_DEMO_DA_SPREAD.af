@@ -1,0 +1,17 @@
+// Data action: PLN_DEMO_DA_SPREAD   (default model PLN_DEMO_HUB)
+// Step 1 (Advanced Formulas): "Spread envelope to 12 months"
+// Run with target version = Draft. The WBS envelope is handed to the
+// project team and comes back bottom-up through PLN_DEMO_DA_PUSH_PROJ.
+CONFIG.TIME_HIERARCHY = CALENDARYEAR
+CONFIG.GENERATE_UNBOOKED_DATA = OFF
+
+MEMBERSET [d/Measures] = "AMOUNT"
+MEMBERSET [d/Date] = "202607" TO "202706"
+MEMBERSET [d/PLN_SRC] = "TOPDOWN"
+MEMBERSET [d/PLN_WBS] = "#"
+
+// Replace only this step's own scope - never other sources
+DELETE()
+
+// Even phasing: the July annual envelope divided over 12 months
+DATA() = RESULTLOOKUP([d/Version] = "public.Envelope", [d/Date] = "202607") / 12
