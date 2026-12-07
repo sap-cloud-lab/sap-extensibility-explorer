@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Extensibility Explorer</title>
-    <link rel="stylesheet" href="styles.css?v=20261203-pills" />
+    <link rel="stylesheet" href="styles.css?v=20261207-cards" />
   </head>
   <body data-page="home">
     <header class="site-header">
@@ -131,34 +131,34 @@
             </span>
             <div>
               <h3>SAC Planning</h3>
-              <p>Top-down envelope, bottom-up plans, one consolidation hub, an approved version and the pull into S/4HANA plan data.</p>
+              <p>Top-down envelope, bottom-up plans and one consolidation hub, pulled into S/4HANA plan data.</p>
             </div>
           </a>
-          <div class="library-card">
+          <div class="library-card kpi-library-card">
             <span class="library-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 18 0" /><path d="m12 12 4-4" /><circle cx="12" cy="12" r="1.5" /><path d="M7 18h10" /></svg>
             </span>
             <div>
               <h3>KPIs and Metrics</h3>
-              <p>Runs in SAP S/4HANA Cloud: standard and custom KPIs on one launchpad space by area, each tile drilling down to its own report.</p>
+              <p>Runs in S/4HANA Cloud: standard and custom KPIs, each drilling down to a report.</p>
             </div>
           </div>
-          <div class="library-card">
+          <div class="library-card afc-library-card">
             <span class="library-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18" /><path d="M8 2v4" /><path d="M16 2v4" /><path d="m8 15 2.5 2.5L16 12" /></svg>
             </span>
             <div>
               <h3>AFC with Process Optimisation</h3>
-              <p>Runs on SAP BTP: Advanced Financial Closing runs the month-end close as one scheduled task list, with the manual steps redesigned so most of them run on their own.</p>
+              <p>Runs on SAP BTP: the month-end close as one task list.</p>
             </div>
           </div>
-          <div class="library-card">
+          <div class="library-card ai-library-card">
             <span class="library-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3" /><path d="M12 4v4" /><circle cx="12" cy="3" r="1" /><circle cx="9.5" cy="13" r="1" /><circle cx="14.5" cy="13" r="1" /><path d="M9.5 16.5h5" /></svg>
             </span>
             <div>
               <h3>AI Agents with AFC</h3>
-              <p>Runs on SAP BTP: SAP AI agents and your own Joule Studio agents take on close steps in the AFC task list, such as accruals and journal entries, with a person approving the result.</p>
+              <p>Runs on SAP BTP: SAP and Joule Studio agents take on close steps, with a person approving.</p>
             </div>
           </div>
         </div>
@@ -169,6 +169,21 @@
       <span>Local guide built from SAP sample repositories.</span>
       <a href="https://www.sap.com/extends4" target="_blank" rel="noreferrer">Original explorer notice</a>
     </footer>
+    <script>
+      (function () {
+        function equalCards() {
+          var cards = document.querySelectorAll(".library-grid .library-card");
+          cards.forEach(function (c) { c.style.minHeight = ""; });
+          if (window.innerWidth < 700) return;
+          var h = 0;
+          cards.forEach(function (c) { h = Math.max(h, c.getBoundingClientRect().height); });
+          cards.forEach(function (c) { c.style.minHeight = Math.ceil(h) + "px"; });
+        }
+        window.addEventListener("load", equalCards);
+        window.addEventListener("resize", equalCards);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalCards);
+      })();
+    </script>
       <script src="motion.js?v=20261203-pills"></script>
   </body>
 </html>

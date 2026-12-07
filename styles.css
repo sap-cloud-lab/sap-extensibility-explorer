@@ -2208,6 +2208,30 @@ body[data-page="samples"] .back-link {
   color: var(--green);
 }
 
+.kpi-library-card {
+  background:
+    linear-gradient(135deg, rgba(214, 128, 18, 0.13), transparent 40%),
+    #ffffff;
+}
+
+.kpi-library-card .library-icon {
+  border-color: #f4d9b0;
+  background: #fff6e9;
+  color: #b4690a;
+}
+
+.afc-library-card {
+  background:
+    linear-gradient(135deg, rgba(0, 143, 150, 0.13), transparent 42%),
+    #ffffff;
+}
+
+.afc-library-card .library-icon {
+  border-color: #b5e3e3;
+  background: #ebf9f9;
+  color: #0b7f86;
+}
+
 .library-icon {
   display: grid;
   place-items: center;
