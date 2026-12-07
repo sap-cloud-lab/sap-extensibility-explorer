@@ -25,7 +25,13 @@ The demo builds this end to end in a test tenant with neutral demo objects: an e
 
 Plan-versus-actual reporting (balance sheet, profit and loss, cash flow) is a separate accelerator that reuses the same hub; it is listed as *coming next* in the Integration Products on BTP section.
 
-![Architecture](../../sac-planning_tdd_assets/architecture.png)
+**Overview.** Each team plans in its own model; push data actions copy every model into one consolidation model; versions move forward by copy (draft → locked → live); only the live budget version is sent to S/4HANA, and after the first send only the changes go.
+
+![Overview — bottom-up copy design](../../sac-planning_tdd_assets/architecture-overview.png)
+
+**Architecture.** One row per model, one column per budget phase. The consolidation model is the only model S/4HANA reads. The mid-year review starts from a copy of the live budget, and after approval only the difference goes to S/4HANA.
+
+![Architecture — versions by model and budget phase](../../sac-planning_tdd_assets/architecture.svg)
 
 # 2. Business Requirement
 
