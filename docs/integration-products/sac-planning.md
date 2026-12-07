@@ -23,7 +23,7 @@ This accelerator is a reference design that avoids that by construction:
 
 The demo builds this end to end in a test tenant with neutral demo objects: an envelope of 2,040,000 is loaded, spread to twelve months, the project team's plan is pushed in (600,000 on one WBS element), a cost-centre owner raises one line by 10,000, the result is approved, and S/4HANA posts 48 monthly plan lines (2,050,000) to plan category PLN with budget period 2027.
 
-Plan-versus-actual reporting (balance sheet, profit and loss, cash flow) is a separate accelerator that reuses the same hub; it is listed as *coming next* in the Integration Products on BTP section.
+Plan-versus-actual reporting (balance sheet, profit and loss, cash flow) is a separate accelerator that reuses the same hub.
 
 **Overview.** Each team plans in its own model; push data actions copy every model into one consolidation model; versions move forward by copy (draft → locked → live); only the live budget version is sent to S/4HANA, and after the first send only the changes go.
 
@@ -47,7 +47,7 @@ Plan-versus-actual reporting (balance sheet, profit and loss, cash flow) is a se
 | Re-sending must not double the ERP plan | Delivered | Full-load mode: the job replaces data it posted itself (tested by a second live run) |
 | See the result in S/4HANA | Delivered | Financial Plan Data app, by G/L, budget period and fiscal period |
 | In-year changes classified as supplement / return / transfer | Optional | `optional-PLN_DA_CLASSIFY_CHANGES.af` + BUDGETPROCESS mapping (Section 8.4) |
-| Plan-vs-actual statements | Not in this accelerator | Separate accelerator (coming next) |
+| Plan-vs-actual statements | Not in this accelerator | Separate accelerator |
 
 # 3. Scope and Assumptions
 
